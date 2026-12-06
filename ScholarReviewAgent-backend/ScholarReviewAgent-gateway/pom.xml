@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 继承后端父工程，复用 Java 21、依赖版本与插件管理 -->
+    <parent>
+        <groupId>com.scholarreviewagent</groupId>
+        <artifactId>ScholarReviewAgent-backend</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ScholarReviewAgent-gateway</artifactId>
+    <name>ScholarReviewAgent-gateway</name>
+    <description>ScholarReviewAgent 网关服务：统一入口、路由、注册发现、配置中心与限流熔断</description>
+
+    <dependencies>
+        <!--
+            继承自父 POM 的依赖，无需在本模块重复声明：
+            1. org.projectlombok:lombok:1.18.40，optional
+            2. org.springframework.boot:spring-boot-configuration-processor:3.5.6，optional
+            3. org.springframework.boot:spring-boot-starter-actuator:3.5.6
+            4. org.springframework.boot:spring-boot-starter-test:3.5.6，test scope
+        -->
+
+        <!-- Spring Cloud Gateway：网关核心，提供路由、Predicate 与 Filter；版本由 Spring Cloud BOM 2025.0.0 管理，实际为 4.3.0 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+        </dependency>
+
+        <!-- Spring Cloud LoadBalancer：支持 lb://service-name 形式的服务路由；实际版本 4.3.0 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!-- Nacos Discovery：服务注册与发现，使网关能发现各微服务实例；版本由 Spring Cloud Alibaba BOM 2025.0.0.0 管理 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- Nacos Config：集中配置与动态刷新；使用 spring.config.import 方式接入 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+        <!-- Sentinel：限流、熔断与降级基础能力 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
+
+        <!-- Sentinel Gateway Adapter：Spring Cloud Gateway 场景下的 Sentinel 适配 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-alibaba-sentinel-gateway</artifactId>
+        </dependency>
+
+        <!-- SpringDoc WebFlux UI：Gateway 基于 WebFlux，因此使用 WebFlux 版本接口文档；版本 2.10.1 由父 POM 管理 -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Spring Boot 打包插件：版本由父 POM 管理，并已排除 Lombok -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

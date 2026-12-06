@@ -1,0 +1,123 @@
+# ============================================================
+# Gateway 服务基础配置
+# ============================================================
+
+server:
+  # 网关对外暴露端口，所有前端请求统一先进入该端口
+  port: 8080
+
+spring:
+  application:
+    # 服务名，同时用于 Nacos 注册发现和配置中心 Data ID
+    name: ScholarReviewAgent-gateway
+
+  config:
+    # 从 Nacos 加载外部配置。
+    # optional: 表示 Nacos 配置不存在时项目仍可启动，本地开发更友好。
+    import: optional:nacos:ScholarReviewAgent-gateway.yaml
+
+  cloud:
+    nacos:
+      discovery:
+        # Nacos 注册中心地址，优先读取环境变量 NACOS_SERVER_ADDR，未配置时使用默认值
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        # Nacos 命名空间，用于隔离 dev/test/prod 环境；默认空表示 public
+        namespace: ${NACOS_NAMESPACE:}
+
+      config:
+        # Nacos 配置中心地址，优先读取环境变量 NACOS_SERVER_ADDR
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        # Nacos 配置中心命名空间，与 discovery 保持一致
+        namespace: ${NACOS_NAMESPACE:}
+        # 配置文件格式，与 Nacos 中 Data ID 后缀保持一致
+        file-extension: yaml
+
+    sentinel:
+      transport:
+        # Sentinel Dashboard 地址，用于查看限流、熔断等规则
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8858}
+      # 是否在应用启动时立即初始化 Sentinel 客户端。
+      # 开启后更容易在控制台看到该服务，适合开发和联调。
+      eager: true
+
+    gateway:
+      discovery:
+        locator:
+          # 是否自动根据注册中心的服务名生成路由。
+          # 本项目显式配置 routes，因此该能力仅作为辅助。
+          enabled: true
+          # 将服务名转为小写访问，便于通过 /scholarreviewagent-gateway/** 形式访问
+          lower-case-service-id: true
+
+      # 显式路由配置：请求先匹配 Path，再由 lb:// 指向注册中心中的服务。
+      routes:
+        # 编排调度服务路由
+        - id: ScholarReviewAgent-orchestrator
+          # lb:// 表示通过 LoadBalancer + Nacos Discovery 做服务名寻址
+          uri: lb://ScholarReviewAgent-orchestrator
+          predicates:
+            # 匹配 /api/orchestrator/** 的请求
+            - Path=/api/orchestrator/**
+          filters:
+            # 去掉路径前两段，例如 /api/orchestrator/tasks -> /tasks
+            - StripPrefix=2
+
+        # 多 Agent 执行服务路由
+        - id: ScholarReviewAgent-agent-worker
+          uri: lb://ScholarReviewAgent-agent-worker
+          predicates:
+            - Path=/api/agents/**
+          filters:
+            - StripPrefix=2
+
+        # 工具服务路由：检索、PDF 解析、MCP 工具网关、RAG 等
+        - id: ScholarReviewAgent-tool-service
+          uri: lb://ScholarReviewAgent-tool-service
+          predicates:
+            - Path=/api/tools/**
+          filters:
+            - StripPrefix=2
+
+        # 数据服务路由：专题、任务、资料、报告、日志等持久化接口
+        - id: ScholarReviewAgent-data-service
+          uri: lb://ScholarReviewAgent-data-service
+          predicates:
+            - Path=/api/data/**
+          filters:
+            - StripPrefix=2
+
+        # 导出服务路由：按用户指定格式生成报告文件，默认 PDF
+        - id: ScholarReviewAgent-export-service
+          uri: lb://ScholarReviewAgent-export-service
+          predicates:
+            - Path=/api/exports/**
+          filters:
+            - StripPrefix=2
+
+# ============================================================
+# SpringDoc OpenAPI / Swagger UI 配置
+# Gateway 基于 WebFlux，因此使用 WebFlux 版本的接口文档依赖
+# ============================================================
+springdoc:
+  api-docs:
+    # OpenAPI JSON 文档地址
+    path: /v3/api-docs
+  swagger-ui:
+    # Swagger UI 页面地址
+    path: /swagger-ui/index.html
+
+# ============================================================
+# Actuator 监控配置
+# 用于健康检查、指标暴露和容器探针
+# ============================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        # 暴露 health、info、metrics、gateway 端点，便于监控和调试
+        include: health,info,metrics,gateway
+  endpoint:
+    health:
+      probes:
+        # 启用 Kubernetes / 容器平台使用的存活与就绪探针
+        enabled: true

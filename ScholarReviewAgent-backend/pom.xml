@@ -18,6 +18,11 @@
     <name>ScholarReviewAgent-backend</name>
     <description>ScholarReviewAgent 后端父工程，统一依赖版本与构建配置</description>
 
+    <modules>
+        <!-- 网关服务：统一入口、路由、鉴权与限流 -->
+        <module>ScholarReviewAgent-gateway</module>
+    </modules>
+
     <properties>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
