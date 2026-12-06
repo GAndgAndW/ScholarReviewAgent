@@ -1,0 +1,102 @@
+# ============================================================
+# Orchestrator 编排调度服务配置
+# 职责：任务状态机、Agent 流程编排、异步任务、服务间调用
+# ============================================================
+
+server:
+  # 编排服务默认端口，网关通过 lb://ScholarReviewAgent-orchestrator 转发到该服务
+  port: 8081
+
+spring:
+  application:
+    # 服务名，用于 Nacos 注册发现和配置中心 Data ID
+    name: ScholarReviewAgent-orchestrator
+
+  config:
+    # 从 Nacos 加载外部配置。
+    # optional: 表示 Nacos 配置不可用时服务仍可启动，便于本地开发。
+    import: optional:nacos:ScholarReviewAgent-orchestrator.yaml
+
+  cloud:
+    nacos:
+      discovery:
+        # Nacos 注册中心地址，优先读取环境变量 NACOS_SERVER_ADDR
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        # 命名空间，用于 dev/test/prod 环境隔离；默认空表示 public
+        namespace: ${NACOS_NAMESPACE:}
+
+      config:
+        # Nacos 配置中心地址，与注册中心保持一致
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        # 配置中心命名空间，与 discovery 保持一致
+        namespace: ${NACOS_NAMESPACE:}
+        # 配置文件格式，与 Nacos Data ID 后缀一致
+        file-extension: yaml
+
+    sentinel:
+      transport:
+        # Sentinel Dashboard 地址，用于查看限流与熔断规则
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8858}
+      # 启动时立即初始化 Sentinel 客户端，方便联调时看到资源
+      eager: true
+
+    openfeign:
+      client:
+        config:
+          default:
+            # Feign 建立连接的超时时间，单位毫秒
+            connect-timeout: 5000
+            # Feign 读取响应的超时时间。
+            # Agent 调用可能耗时较长，这里设置为 60 秒。
+            read-timeout: 60000
+
+  # RabbitMQ 配置：后续任务创建、任务事件、导出任务均通过消息队列解耦
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        # 消费消息后由业务代码手动 ACK，避免任务处理失败时消息丢失
+        acknowledge-mode: manual
+
+# ============================================================
+# 项目自定义配置
+# 后续可通过 @ConfigurationProperties 绑定到 Java 配置类
+# ============================================================
+research:
+  task:
+    # 最大补检轮次，防止证据不足时无限循环检索
+    max-retrieval-rounds: ${MAX_RETRIEVAL_ROUNDS:2}
+    # 单个 Agent 节点最大执行时间，单位毫秒
+    max-agent-timeout-ms: ${MAX_AGENT_TIMEOUT_MS:120000}
+
+# ============================================================
+# SpringDoc OpenAPI / Swagger UI 配置
+# ============================================================
+springdoc:
+  api-docs:
+    # OpenAPI JSON 文档地址
+    path: /v3/api-docs
+  swagger-ui:
+    # Swagger UI 页面地址
+    path: /swagger-ui/index.html
+
+# ============================================================
+# Actuator 监控配置
+# ============================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        # 暴露 health、info、metrics 端点，便于容器探针和监控采集
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        # 启用 Kubernetes / 容器平台使用的存活与就绪探针
+        enabled: true

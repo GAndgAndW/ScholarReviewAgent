@@ -1,0 +1,72 @@
+# ============================================================
+# Data Service 配置
+# 职责：专题、任务、资料、Agent 记录、日志、报告与向量持久化
+# ============================================================
+
+server:
+  # 数据服务默认端口
+  port: 8084
+
+spring:
+  application:
+    # 服务名，用于 Nacos 注册发现和配置中心 Data ID
+    name: ScholarReviewAgent-data-service
+
+  config:
+    # 从 Nacos 加载外部配置；optional 表示配置中心不可用时允许本地启动
+    import: optional:nacos:ScholarReviewAgent-data-service.yaml
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        file-extension: yaml
+
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8858}
+      eager: true
+
+  datasource:
+    # PostgreSQL 连接串；生产环境通过环境变量注入，禁止写死密码
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/deep_research}
+    username: ${DB_USERNAME:deep_research}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # 数据库不可用时允许应用继续启动，便于本地验证服务骨架
+      initialization-fail-timeout: -1
+
+  jpa:
+    # 明确指定方言，避免启动时强依赖数据库连接
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      # 基座阶段不自动建表，后续使用迁移脚本管理 schema
+      ddl-auto: none
+    open-in-view: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true

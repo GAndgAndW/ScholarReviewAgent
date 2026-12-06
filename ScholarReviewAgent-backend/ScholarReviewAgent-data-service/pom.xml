@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 继承后端父工程，复用 Java 21、BOM 版本、通用依赖与插件管理 -->
+    <parent>
+        <groupId>com.scholarreviewagent</groupId>
+        <artifactId>ScholarReviewAgent-backend</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ScholarReviewAgent-data-service</artifactId>
+    <name>ScholarReviewAgent-data-service</name>
+    <description>数据服务：专题、任务、资料、Agent 记录、日志、报告与向量持久化</description>
+
+    <dependencies>
+        <!--
+            继承自父 POM 的依赖，无需在本模块重复声明：
+            1. lombok:1.18.40，optional
+            2. spring-boot-configuration-processor:3.5.6，optional
+            3. spring-boot-starter-actuator:3.5.6
+            4. spring-boot-starter-test:3.5.6，test scope
+        -->
+
+        <!-- 公共库：统一响应、异常与服务名常量；版本继承项目版本 -->
+        <dependency>
+            <groupId>com.scholarreviewagent</groupId>
+            <artifactId>ScholarReviewAgent-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Web MVC：提供数据查询与保存接口；版本 3.5.6 由 Spring Boot Parent 管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Validation：请求参数校验；版本 3.5.6 由 Spring Boot Parent 管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Spring Data JPA：关系型数据持久化；版本 3.5.6 由 Spring Boot Parent 管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- PostgreSQL Driver：业务库与 PGVector 驱动；版本 42.7.7 由 Spring Boot BOM 管理 -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Spring Data Redis：缓存、任务状态与幂等键；版本 3.5.6 由 Spring Boot Parent 管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!-- Nacos Discovery：服务注册与发现；版本 2025.0.0.0 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- Nacos Config：集中配置与动态刷新；版本 2025.0.0.0 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+        <!-- Sentinel：数据接口限流与熔断；版本 2025.0.0.0 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
+
+        <!-- SpringDoc WebMVC UI：接口文档；版本 2.10.1 由父 POM 管理 -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Spring Boot 打包插件：版本由父 POM 管理 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

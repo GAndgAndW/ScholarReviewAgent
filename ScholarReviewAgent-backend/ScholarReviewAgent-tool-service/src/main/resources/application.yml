@@ -1,0 +1,82 @@
+# ============================================================
+# Tool Service 配置
+# 职责：学术检索、网页检索、PDF 解析、MCP 工具网关与 RAG 工具
+# ============================================================
+
+server:
+  # 工具服务默认端口
+  port: 8083
+
+spring:
+  application:
+    # 服务名，用于 Nacos 注册发现和配置中心 Data ID
+    name: ScholarReviewAgent-tool-service
+
+  config:
+    # 从 Nacos 加载外部配置；optional 表示配置中心不可用时允许本地启动
+    import: optional:nacos:ScholarReviewAgent-tool-service.yaml
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        file-extension: yaml
+
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8858}
+      eager: true
+
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 5000
+            read-timeout: 60000
+
+  ai:
+    dashscope:
+      # 百炼 API Key，生产环境必须通过环境变量注入
+      api-key: ${DASHSCOPE_API_KEY:}
+      embedding:
+        options:
+          # 文档向量化使用的默认模型
+          model: ${DASHSCOPE_EMBEDDING_MODEL:text-embedding-v3}
+
+# ============================================================
+# 项目自定义工具配置
+# ============================================================
+research:
+  tools:
+    academic:
+      # 开放学术检索接口地址，如 OpenAlex / Crossref 等
+      base-url: ${ACADEMIC_API_BASE_URL:}
+      # 学术检索 API Key，用户自有 Key 也通过环境变量注入
+      api-key: ${ACADEMIC_API_KEY:}
+    web-search:
+      # 网页搜索接口地址，如 Tavily / SearXNG
+      base-url: ${WEB_SEARCH_BASE_URL:}
+      api-key: ${WEB_SEARCH_API_KEY:}
+  mcp:
+    # 多个 MCP 工具服务地址，逗号分隔；PDF 解析只是其中一类工具
+    server-urls: ${MCP_SERVER_URLS:}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true

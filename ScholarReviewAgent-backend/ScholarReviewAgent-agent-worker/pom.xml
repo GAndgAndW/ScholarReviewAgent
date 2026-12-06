@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 继承后端父工程，复用 Java 21、BOM 版本、通用依赖与插件管理 -->
+    <parent>
+        <groupId>com.scholarreviewagent</groupId>
+        <artifactId>ScholarReviewAgent-backend</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ScholarReviewAgent-agent-worker</artifactId>
+    <name>ScholarReviewAgent-agent-worker</name>
+    <description>多 Agent 执行服务：规划、检索、评估、精读、融合、写作与校验 Agent</description>
+
+    <dependencies>
+        <!--
+            继承自父 POM 的依赖，无需在本模块重复声明：
+            1. lombok:1.18.40，optional
+            2. spring-boot-configuration-processor:3.5.6，optional
+            3. spring-boot-starter-actuator:3.5.6
+            4. spring-boot-starter-test:3.5.6，test scope
+        -->
+
+        <!-- 公共库：复用统一响应、异常与服务名常量；版本继承项目版本 1.0.0-SNAPSHOT -->
+        <dependency>
+            <groupId>com.scholarreviewagent</groupId>
+            <artifactId>ScholarReviewAgent-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Web MVC：提供 Agent 调用接口；版本 3.5.6 由 Spring Boot Parent 管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Validation：Agent 请求参数校验；版本 3.5.6 由 Spring Boot Parent 管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Spring AI Alibaba Agent Framework：Graph / Supervisor / Routing 多 Agent 编排；版本 1.1.2.0 -->
+        <dependency>
+            <groupId>com.alibaba.cloud.ai</groupId>
+            <artifactId>spring-ai-alibaba-agent-framework</artifactId>
+        </dependency>
+
+        <!-- DashScope Starter：接入阿里云百炼大模型；版本 1.1.2.1 由 Extensions BOM 管理 -->
+        <dependency>
+            <groupId>com.alibaba.cloud.ai</groupId>
+            <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
+        </dependency>
+
+        <!-- OpenFeign：调用 data-service 与 tool-service；实际版本 4.3.0 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+
+        <!-- LoadBalancer：配合 Feign 进行服务实例负载均衡；实际版本 4.3.0 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!-- Nacos Discovery：服务注册与发现；版本 2025.0.0.0 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- Nacos Config：集中配置与动态刷新；版本 2025.0.0.0 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+        <!-- Sentinel：Agent 接口限流与熔断；版本 2025.0.0.0 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
+
+        <!-- SpringDoc WebMVC UI：接口文档；版本 2.10.1 由父 POM 管理 -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Spring Boot 打包插件：版本由父 POM 管理 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

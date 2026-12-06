@@ -19,8 +19,20 @@
     <description>ScholarReviewAgent 后端父工程，统一依赖版本与构建配置</description>
 
     <modules>
+        <!-- 公共库：统一响应、异常、常量等基础模型 -->
+        <module>ScholarReviewAgent-common</module>
         <!-- 网关服务：统一入口、路由、鉴权与限流 -->
         <module>ScholarReviewAgent-gateway</module>
+        <!-- 编排调度服务：任务状态机、Agent 流程编排与异步消息 -->
+        <module>ScholarReviewAgent-orchestrator</module>
+        <!-- 多 Agent 执行服务：具体 Agent 与模型调用 -->
+        <module>ScholarReviewAgent-agent-worker</module>
+        <!-- 工具服务：检索、PDF 解析、MCP 工具网关与 RAG -->
+        <module>ScholarReviewAgent-tool-service</module>
+        <!-- 数据服务：专题、任务、资料、日志、报告与向量持久化 -->
+        <module>ScholarReviewAgent-data-service</module>
+        <!-- 导出服务：按用户指定格式生成报告文件，默认 PDF -->
+        <module>ScholarReviewAgent-export-service</module>
     </modules>
 
     <properties>
@@ -35,6 +47,10 @@
         <spring-ai-alibaba-extensions.version>1.1.2.1</spring-ai-alibaba-extensions.version>
 
         <springdoc.version>2.10.1</springdoc.version>
+
+        <!-- 非 Spring Boot BOM 管理的第三方依赖版本 -->
+        <minio.version>9.0.4</minio.version>
+        <poi.version>6.0.0</poi.version>
     </properties>
 
     <dependencyManagement>
@@ -89,6 +105,20 @@
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
                 <version>${springdoc.version}</version>
+            </dependency>
+
+            <!-- 对象存储 SDK，SpringBoot BOM 不管理，单独锁定版本 -->
+            <dependency>
+                <groupId>io.minio</groupId>
+                <artifactId>minio</artifactId>
+                <version>${minio.version}</version>
+            </dependency>
+
+            <!-- DOCX 导出依赖，SpringBoot BOM 不管理，单独锁定版本 -->
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 继承后端父工程，复用 Java 21、依赖版本与插件管理 -->
+    <parent>
+        <groupId>com.scholarreviewagent</groupId>
+        <artifactId>ScholarReviewAgent-backend</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ScholarReviewAgent-common</artifactId>
+    <name>ScholarReviewAgent-common</name>
+    <description>公共库：统一响应、业务异常、服务名常量等基础模型</description>
+
+    <dependencies>
+        <!--
+            本模块不新增业务依赖，仅继承父 POM 中的通用依赖：
+            1. lombok:1.18.40，optional
+            2. spring-boot-configuration-processor:3.5.6，optional
+            3. spring-boot-starter-actuator:3.5.6
+            4. spring-boot-starter-test:3.5.6，test scope
+        -->
+    </dependencies>
+
+    <!-- 公共库不是可执行 Spring Boot 服务，不声明 spring-boot-maven-plugin -->
+</project>

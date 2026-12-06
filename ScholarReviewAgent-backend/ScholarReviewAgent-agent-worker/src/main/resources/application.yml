@@ -1,0 +1,74 @@
+# ============================================================
+# Agent Worker 服务配置
+# 职责：执行规划、检索、评估、精读、融合、写作、校验等 Agent
+# ============================================================
+
+server:
+  # Agent Worker 默认端口，网关通过 lb://ScholarReviewAgent-agent-worker 转发到这里
+  port: 8082
+
+spring:
+  application:
+    # 服务名，同时用于 Nacos 注册发现和配置中心 Data ID
+    name: ScholarReviewAgent-agent-worker
+
+  config:
+    # 从 Nacos 加载外部配置；optional 表示配置中心不可用时仍允许本地启动
+    import: optional:nacos:ScholarReviewAgent-agent-worker.yaml
+
+  cloud:
+    nacos:
+      discovery:
+        # 注册中心地址，优先读取环境变量 NACOS_SERVER_ADDR
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        # 命名空间，用于 dev/test/prod 环境隔离
+        namespace: ${NACOS_NAMESPACE:}
+      config:
+        # 配置中心地址
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        file-extension: yaml
+
+    sentinel:
+      transport:
+        # Sentinel Dashboard 地址
+        dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8858}
+      eager: true
+
+    openfeign:
+      client:
+        config:
+          default:
+            # Feign 连接超时，单位毫秒
+            connect-timeout: 5000
+            # Feign 读取超时；Agent 调用可能较慢，设置为 60 秒
+            read-timeout: 60000
+
+  ai:
+    dashscope:
+      # 阿里云百炼 API Key，生产环境必须通过环境变量注入，禁止提交明文
+      api-key: ${DASHSCOPE_API_KEY:}
+      chat:
+        options:
+          # 默认对话模型
+          model: ${DASHSCOPE_MODEL:qwen-plus}
+      embedding:
+        options:
+          # 默认向量模型
+          model: ${DASHSCOPE_EMBEDDING_MODEL:text-embedding-v3}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
