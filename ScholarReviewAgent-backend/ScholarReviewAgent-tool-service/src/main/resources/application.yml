@@ -21,9 +21,17 @@ spring:
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
         namespace: ${NACOS_NAMESPACE:}
+        # Nacos 登录用户名；默认 nacos，建议通过环境变量覆盖
+        username: ${NACOS_USERNAME:nacos}
+        # Nacos 登录密码；从环境变量注入，禁止提交明文密码
+        password: ${NACOS_PASSWORD:}
       config:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
         namespace: ${NACOS_NAMESPACE:}
+        # 配置中心使用同一个 Nacos 账号
+        username: ${NACOS_USERNAME:nacos}
+        # 配置中心密码同样从环境变量注入
+        password: ${NACOS_PASSWORD:}
         file-extension: yaml
 
     sentinel:

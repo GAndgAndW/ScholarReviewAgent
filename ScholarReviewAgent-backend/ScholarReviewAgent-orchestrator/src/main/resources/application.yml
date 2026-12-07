@@ -24,12 +24,20 @@ spring:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
         # 命名空间，用于 dev/test/prod 环境隔离；默认空表示 public
         namespace: ${NACOS_NAMESPACE:}
+        # Nacos 登录用户名；默认 nacos，建议通过环境变量覆盖
+        username: ${NACOS_USERNAME:nacos}
+        # Nacos 登录密码；从环境变量注入，禁止提交明文密码
+        password: ${NACOS_PASSWORD:}
 
       config:
         # Nacos 配置中心地址，与注册中心保持一致
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
         # 配置中心命名空间，与 discovery 保持一致
         namespace: ${NACOS_NAMESPACE:}
+        # 配置中心使用同一个 Nacos 账号
+        username: ${NACOS_USERNAME:nacos}
+        # 配置中心密码同样从环境变量注入
+        password: ${NACOS_PASSWORD:}
         # 配置文件格式，与 Nacos Data ID 后缀一致
         file-extension: yaml
 
