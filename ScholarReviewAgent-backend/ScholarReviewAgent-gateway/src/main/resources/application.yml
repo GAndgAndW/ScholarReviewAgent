@@ -58,48 +58,52 @@ spring:
           lower-case-service-id: true
 
       # 显式路由配置：请求先匹配 Path，再由 lb:// 指向注册中心中的服务。
+      # 对外统一使用 /deep/research/** 前缀，StripPrefix=2 去掉 deep/research 两段后转发到各服务。
       routes:
-        # 编排调度服务路由
+        # 编排调度服务路由：任务创建、状态、取消、重试、节点与事件
         - id: ScholarReviewAgent-orchestrator
           # lb:// 表示通过 LoadBalancer + Nacos Discovery 做服务名寻址
           uri: lb://ScholarReviewAgent-orchestrator
           predicates:
-            # 匹配 /api/orchestrator/** 的请求
-            - Path=/api/orchestrator/**
+            - Path=/deep/research/tasks,/deep/research/tasks/**
           filters:
-            # 去掉路径前两段，例如 /api/orchestrator/tasks -> /tasks
+            # /deep/research/tasks -> /tasks
             - StripPrefix=2
 
-        # 多 Agent 执行服务路由
-        - id: ScholarReviewAgent-agent-worker
-          uri: lb://ScholarReviewAgent-agent-worker
+        # 数据服务路由：认证、用户、专题、资料、报告、凭据、审计与管理接口
+        - id: ScholarReviewAgent-data-service
+          uri: lb://ScholarReviewAgent-data-service
           predicates:
-            - Path=/api/agents/**
+            - Path=/deep/research/auth,/deep/research/auth/**,/deep/research/users,/deep/research/users/**,/deep/research/topics,/deep/research/topics/**,/deep/research/materials,/deep/research/materials/**,/deep/research/reports,/deep/research/reports/**,/deep/research/credentials,/deep/research/credentials/**,/deep/research/admin,/deep/research/admin/**
           filters:
+            # /deep/research/topics -> /topics
             - StripPrefix=2
 
         # 工具服务路由：检索、PDF 解析、MCP 工具网关、RAG 等
         - id: ScholarReviewAgent-tool-service
           uri: lb://ScholarReviewAgent-tool-service
           predicates:
-            - Path=/api/tools/**
+            - Path=/deep/research/tools,/deep/research/tools/**
           filters:
-            - StripPrefix=2
-
-        # 数据服务路由：专题、任务、资料、报告、日志等持久化接口
-        - id: ScholarReviewAgent-data-service
-          uri: lb://ScholarReviewAgent-data-service
-          predicates:
-            - Path=/api/data/**
-          filters:
+            # /deep/research/tools/health -> /tools/health
             - StripPrefix=2
 
         # 导出服务路由：按用户指定格式生成报告文件，默认 PDF
         - id: ScholarReviewAgent-export-service
           uri: lb://ScholarReviewAgent-export-service
           predicates:
-            - Path=/api/exports/**
+            - Path=/deep/research/exports,/deep/research/exports/**
           filters:
+            # /deep/research/exports -> /exports
+            - StripPrefix=2
+
+        # 多 Agent 执行服务路由：内部调试或后续开放的可观测接口
+        - id: ScholarReviewAgent-agent-worker
+          uri: lb://ScholarReviewAgent-agent-worker
+          predicates:
+            - Path=/deep/research/agents,/deep/research/agents/**
+          filters:
+            # /deep/research/agents/** -> /agents/**
             - StripPrefix=2
 
 # ============================================================

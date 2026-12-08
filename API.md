@@ -58,7 +58,7 @@
 ```java
 @Tag(name = "调研专题", description = "专题创建、查询与删除")
 @RestController
-@RequestMapping("/api/v1/topics")
+@RequestMapping("/topics")
 @SecurityRequirement(name = "bearerAuth")
 public class TopicController {
 
@@ -71,11 +71,15 @@ public class TopicController {
 }
 ```
 
+> Gateway 会剥离外部路径中的 `/deep/research` 前缀，因此服务内部 Controller 使用 `/topics`、`/tasks` 等路径，不再重复携带 `/deep/research`。
+
 ## 3. 通用约定
 
 ### 3.1 Base URL
 
-- 通过网关访问：`http://{host}:8080/api/v1/...`
+- 通过网关访问：`http://{host}:8080/deep/research/...`
+- 外部接口示例：`http://{host}:8080/deep/research/topics`
+- Gateway 转发到服务内部时剥离 `/deep/research` 前缀，例如 `/deep/research/topics` 转发为 `/topics`。
 - 服务内部直连：由 Nacos 服务名 + OpenFeign 调用，不经过网关。
 
 ### 3.2 统一响应
@@ -130,10 +134,10 @@ public class TopicController {
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| POST | `/api/v1/auth/login` | 用户登录，返回 JWT |
-| POST | `/api/v1/auth/logout` | 用户登出 |
-| GET | `/api/v1/users/me` | 获取当前用户信息 |
-| PUT | `/api/v1/users/me/profile` | 更新用户资料 |
+| POST | `/deep/research/auth/login` | 用户登录，返回 JWT |
+| POST | `/deep/research/auth/logout` | 用户登出 |
+| GET | `/deep/research/users/me` | 获取当前用户信息 |
+| PUT | `/deep/research/users/me/profile` | 更新用户资料 |
 
 登录请求示例：
 
@@ -148,12 +152,12 @@ public class TopicController {
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| POST | `/api/v1/topics` | 创建专题 |
-| GET | `/api/v1/topics` | 分页查询我的专题 |
-| GET | `/api/v1/topics/{topicId}` | 查询专题详情 |
-| PUT | `/api/v1/topics/{topicId}` | 更新专题 |
-| DELETE | `/api/v1/topics/{topicId}` | 删除专题 |
-| POST | `/api/v1/topics/{topicId}/materials/attach` | 将已有资料追加到专题 |
+| POST | `/deep/research/topics` | 创建专题 |
+| GET | `/deep/research/topics` | 分页查询我的专题 |
+| GET | `/deep/research/topics/{topicId}` | 查询专题详情 |
+| PUT | `/deep/research/topics/{topicId}` | 更新专题 |
+| DELETE | `/deep/research/topics/{topicId}` | 删除专题 |
+| POST | `/deep/research/topics/{topicId}/materials/attach` | 将已有资料追加到专题 |
 
 创建专题请求示例：
 
@@ -174,14 +178,14 @@ public class TopicController {
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| POST | `/api/v1/tasks` | 发起调研任务 |
-| GET | `/api/v1/tasks/{taskId}` | 查询任务状态 |
-| GET | `/api/v1/tasks` | 分页查询任务 |
-| POST | `/api/v1/tasks/{taskId}/cancel` | 取消任务 |
-| POST | `/api/v1/tasks/{taskId}/retry` | 失败后重试 |
-| GET | `/api/v1/tasks/{taskId}/nodes` | 查询 Agent 节点记录 |
-| GET | `/api/v1/tasks/{taskId}/events` | 查询任务事件 |
-| GET | `/api/v1/tasks/{taskId}/progress` | 查询进度（轮询/SSE） |
+| POST | `/deep/research/tasks` | 发起调研任务 |
+| GET | `/deep/research/tasks/{taskId}` | 查询任务状态 |
+| GET | `/deep/research/tasks` | 分页查询任务 |
+| POST | `/deep/research/tasks/{taskId}/cancel` | 取消任务 |
+| POST | `/deep/research/tasks/{taskId}/retry` | 失败后重试 |
+| GET | `/deep/research/tasks/{taskId}/nodes` | 查询 Agent 节点记录 |
+| GET | `/deep/research/tasks/{taskId}/events` | 查询任务事件 |
+| GET | `/deep/research/tasks/{taskId}/progress` | 查询进度（轮询/SSE） |
 
 发起任务请求示例：
 
@@ -203,12 +207,12 @@ public class TopicController {
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| POST | `/api/v1/topics/{topicId}/materials/upload` | 上传 PDF |
-| GET | `/api/v1/topics/{topicId}/materials` | 查询专题资料 |
-| GET | `/api/v1/materials/{materialId}` | 查询资料详情 |
-| DELETE | `/api/v1/materials/{materialId}` | 删除资料 |
-| GET | `/api/v1/materials/{materialId}/chunks` | 查询文档分片 |
-| POST | `/api/v1/materials/{materialId}/reindex` | 重新分块与向量化 |
+| POST | `/deep/research/topics/{topicId}/materials/upload` | 上传 PDF |
+| GET | `/deep/research/topics/{topicId}/materials` | 查询专题资料 |
+| GET | `/deep/research/materials/{materialId}` | 查询资料详情 |
+| DELETE | `/deep/research/materials/{materialId}` | 删除资料 |
+| GET | `/deep/research/materials/{materialId}/chunks` | 查询文档分片 |
+| POST | `/deep/research/materials/{materialId}/reindex` | 重新分块与向量化 |
 
 上传 PDF 使用 `multipart/form-data`，字段名 `file`。
 
@@ -216,12 +220,12 @@ public class TopicController {
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/v1/tasks/{taskId}/plan` | 查询调研计划 |
-| GET | `/api/v1/tasks/{taskId}/report` | 查询报告 |
-| GET | `/api/v1/reports/{reportId}` | 查询报告详情 |
-| GET | `/api/v1/reports/{reportId}/versions` | 查询报告快照 |
-| GET | `/api/v1/reports/{reportId}/evidence` | 查询证据引用 |
-| GET | `/api/v1/reports/{reportId}/export` | 创建导出任务 |
+| GET | `/deep/research/tasks/{taskId}/plan` | 查询调研计划 |
+| GET | `/deep/research/tasks/{taskId}/report` | 查询报告 |
+| GET | `/deep/research/reports/{reportId}` | 查询报告详情 |
+| GET | `/deep/research/reports/{reportId}/versions` | 查询报告快照 |
+| GET | `/deep/research/reports/{reportId}/evidence` | 查询证据引用 |
+| GET | `/deep/research/reports/{reportId}/export` | 创建导出任务 |
 
 报告响应示例：
 
@@ -241,9 +245,9 @@ public class TopicController {
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| POST | `/api/v1/exports` | 创建导出任务 |
-| GET | `/api/v1/exports/{exportId}` | 查询导出状态 |
-| GET | `/api/v1/exports/{exportId}/download` | 获取下载链接 |
+| POST | `/deep/research/exports` | 创建导出任务 |
+| GET | `/deep/research/exports/{exportId}` | 查询导出状态 |
+| GET | `/deep/research/exports/{exportId}/download` | 获取下载链接 |
 
 创建导出请求：
 
@@ -274,11 +278,11 @@ public class TopicController {
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/v1/credentials` | 查询我的凭据列表（脱敏） |
-| POST | `/api/v1/credentials` | 新增凭据 |
-| PUT | `/api/v1/credentials/{credentialId}` | 更新凭据 |
-| DELETE | `/api/v1/credentials/{credentialId}` | 删除凭据 |
-| POST | `/api/v1/credentials/{credentialId}/validate` | 校验凭据有效性 |
+| GET | `/deep/research/credentials` | 查询我的凭据列表（脱敏） |
+| POST | `/deep/research/credentials` | 新增凭据 |
+| PUT | `/deep/research/credentials/{credentialId}` | 更新凭据 |
+| DELETE | `/deep/research/credentials/{credentialId}` | 删除凭据 |
+| POST | `/deep/research/credentials/{credentialId}/validate` | 校验凭据有效性 |
 
 新增凭据请求：
 
@@ -295,11 +299,11 @@ public class TopicController {
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/v1/tools/health` | 工具服务健康检查 |
-| GET | `/api/v1/tools/providers` | 可用资料源列表 |
-| GET | `/api/v1/admin/logs` | 查询任务日志（管理员） |
-| GET | `/api/v1/admin/audit-logs` | 查询审计日志（管理员） |
-| GET | `/api/v1/admin/metrics` | 查询运行指标（管理员） |
+| GET | `/deep/research/tools/health` | 工具服务健康检查 |
+| GET | `/deep/research/tools/providers` | 可用资料源列表 |
+| GET | `/deep/research/admin/logs` | 查询任务日志（管理员） |
+| GET | `/deep/research/admin/audit-logs` | 查询审计日志（管理员） |
+| GET | `/deep/research/admin/metrics` | 查询运行指标（管理员） |
 
 ## 12. 从输入到输出：谁在干活
 
