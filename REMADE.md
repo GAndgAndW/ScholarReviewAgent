@@ -636,114 +636,390 @@ web/
 
 在 PostgreSQL + PGVector 方案下，**没有独立的 NoSQL 向量数据库**。所谓“向量表”就是 PostgreSQL 中带有 `vector` 类型列的表。因此：
 
-- **普通业务数据表**：`research_topic`、`research_task`、`research_plan`、`source_material`、`agent_node_record`、`tool_call_log`、`evidence_ref`、`research_report`、`report_snapshot`、`user_account`、`user_credential`、`export_task`、`audit_log`、`workflow_template`、`source_provider`、`task_event`。
-- **向量表**：`document_chunk`（含 `embedding vector(dim)` 列）。
+#### 12.1.1 普通业务表
+
+| 业务域 | 表 |
+| --- | --- |
+| 用户与凭据 | `user_account`、`user_credential` |
+| 来源与模板 | `source_provider`、`workflow_template` |
+| 调研主链路 | `research_topic`、`research_task`、`research_plan` |
+| 资料与 RAG | `source_material` |
+| Agent 执行与工具调用 | `agent_node_record`、`tool_call_log` |
+| 报告与证据 | `research_report`、`evidence_ref`、`report_snapshot`、`export_task` |
+| 异步事件与审计 | `task_event`、`audit_log` |
+
+#### 12.1.2 向量表
+
+| 表 | 说明 |
+| --- | --- |
+| `document_chunk` | 文档分片表，包含 `embedding vector(1024)` 列，用于 PGVector 相似度检索 |
+
+当前默认 Embedding 模型按 1024 维设计。若未来更换 Embedding 模型且维度不同，需要新增迁移脚本处理，不能直接修改已执行的初始化脚本。
+
+#### 12.1.3 多用户隔离约定
+
+- `user_account`、`user_credential`、`audit_log` 直接通过 `user_id` 归属用户。
+- `research_topic` 通过 `owner_id` 直接归属用户。
+- `research_task`、`source_material`、`document_chunk`、`research_report`、`evidence_ref`、`export_task` 等表通过 `topic_id → research_topic.owner_id` 或 `task_id → research_task → research_topic.owner_id` 追溯到用户。
+- 子表不要求冗余添加 `owner_id`，但所有查询必须沿归属链强制校验用户隔离。
 
 ### 12.2 核心表与字段说明
 
-| 表 | 关键字段 | 字段含义 |
-| --- | --- | --- |
-| `research_topic` | `id` | 专题唯一 ID |
-|  | `name` | 专题名称 |
-|  | `topic` | 调研主题描述 |
-|  | `time_range` | 资料时间范围 |
-|  | `preferences` | 资料类型、来源偏好 |
-|  | `exclude_keywords` | 排除关键词 |
-|  | `owner_id` | 所属用户，用于隔离 |
-|  | `status` | 正常/删除 |
-| `research_task` | `id` | 任务唯一 ID |
-|  | `topic_id` | 所属专题 |
-|  | `status` | 状态机状态 |
-|  | `current_node` | 当前 Agent 节点 |
-|  | `retry_count` | 已重试次数 |
-|  | `started_at` / `finished_at` | 起止时间 |
-|  | `error_message` | 失败原因 |
-| `research_plan` | `id` | 计划 ID |
-|  | `task_id` | 所属任务 |
-|  | `plan_json` | 规划 Agent 输出的结构化计划 |
-|  | `version` | 计划版本，支持重规划 |
-| `source_material` | `id` | 资料 ID |
-|  | `topic_id` | 所属专题 |
-|  | `title` / `url` / `doi` | 标题、链接、DOI |
-|  | `source_type` | 权威库/开放源/网页/PDF |
-|  | `provider` | 具体来源，如 CNKI、OpenAlex |
-|  | `published_at` | 发布时间 |
-|  | `quality_score` / `relevance_score` | 质量与相关性评分 |
-| `document_chunk` | `id` | 分片 ID |
-|  | `material_id` | 所属资料 |
-|  | `chunk_index` | 分片序号 |
-|  | `content` | 文本内容 |
-|  | `embedding` | 向量列（PGVector） |
-|  | `page_no` | 页码 |
-|  | `token_count` | Token 数，用于成本控制 |
-| `agent_node_record` | `id` | 节点记录 ID |
-|  | `task_id` | 所属任务 |
-|  | `agent_type` | Agent 类型 |
-|  | `input_summary` / `output_summary` | 输入输出摘要 |
-|  | `status` | 成功/失败/重试 |
-|  | `duration_ms` | 耗时 |
-|  | `token_usage` | Token 消耗 |
-| `tool_call_log` | `id` | 调用日志 ID |
-|  | `task_id` | 所属任务 |
-|  | `tool_name` | 工具名 |
-|  | `request_params` | 请求参数（脱敏） |
-|  | `response_summary` | 响应摘要 |
-|  | `status` / `duration_ms` | 状态与耗时 |
-| `evidence_ref` | `id` | 证据 ID |
-|  | `task_id` / `report_id` | 所属任务与报告 |
-|  | `material_id` / `chunk_id` | 指向来源资料与片段 |
-|  | `statement` | 报告中的表述 |
-|  | `quote` | 原文摘录 |
-|  | `score` | 证据强度 |
-| `research_report` | `id` | 报告 ID |
-|  | `task_id` / `topic_id` | 所属任务与专题 |
-|  | `content_md` | Markdown 正文 |
-|  | `version` | 报告版本 |
-|  | `status` | 草稿/完成 |
-| `report_snapshot` | `id` | 快照 ID |
-|  | `report_id` | 所属报告 |
-|  | `content_md` | 快照内容 |
-| `user_account` | `id` | 用户 ID |
-|  | `username` | 登录名 |
-|  | `role` | 角色：USER/ADMIN |
-|  | `status` | 启用/禁用 |
-| `user_credential` | `id` | 凭据 ID |
-|  | `user_id` | 所属用户 |
-|  | `provider` | 平台，如 CNKI、Wanfang |
-|  | `secret_cipher` | 加密后的 API Key |
-|  | `status` | 有效/失效 |
-| `export_task` | `id` | 导出任务 ID |
-|  | `report_id` | 所属报告 |
-|  | `format` | 用户指定格式：MD/TXT/DOCX/PDF；未指定时默认 PDF |
-|  | `status` | 排队/生成中/成功/失败 |
-|  | `file_url` | MinIO 文件地址 |
-| `audit_log` | `id` | 审计 ID |
-|  | `user_id` | 操作用户 |
-|  | `action` | 登录/删除/导出等 |
-|  | `resource_id` | 操作对象 |
-|  | `created_at` | 操作时间 |
-| `workflow_template` | `id` | 模板 ID |
-|  | `name` | 模板名称 |
-|  | `graph_json` | Agent 节点与边配置 |
-| `source_provider` | `id` | 数据源 ID |
-|  | `code` | 如 OPENALEX、CNKI、TAVILY |
-|  | `config_json` | 地址、限额等配置 |
-| `task_event` | `id` | 事件 ID |
-|  | `task_id` | 所属任务 |
-|  | `event_type` | 状态变更/节点完成 |
-|  | `payload` | 事件内容 |
+本节按表逐一说明表的作用和字段定义。字段类型、约束与含义分别列示；“约束”列只列数据库层约束，索引统一见 12.3；业务层规则在“含义”列补充说明。最终实现以 `ScholarReviewAgent-backend/ScholarReviewAgent-data-service/src/main/resources/db/migration/V1__init_schema.sql` 为准。
+
+#### 12.2.1 `user_account`
+
+**表作用**：保存系统用户基础信息，是角色控制、用户资源归属和多用户隔离的基础表。当前项目首期可能不开放完整注册登录，但所有专题、凭据和审计记录都需要能追溯到该表。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 用户唯一 ID，主键。 |
+| `username` | `VARCHAR(64)` | `NOT NULL`、`UNIQUE` | 用户登录名或外部身份映射名，系统内唯一。 |
+| `display_name` | `VARCHAR(128)` | 可空 | 用户显示名称，用于界面展示。 |
+| `password_hash` | `TEXT` | 可空 | 密码哈希。禁止保存明文密码；若使用外部身份认证，可为空。 |
+| `email` | `VARCHAR(128)` | 可空 | 用户邮箱，用于通知或身份辅助识别。 |
+| `role` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'USER'`、`CHECK (role IN ('USER','ADMIN'))` | 用户角色。`USER` 为普通用户，`ADMIN` 为管理员。 |
+| `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'ACTIVE'`、`CHECK (status IN ('ACTIVE','DISABLED'))` | 账号状态。`ACTIVE` 表示启用，`DISABLED` 表示禁用。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录最后更新时间。 |
+
+#### 12.2.2 `source_provider`
+
+**表作用**：统一管理外部资料来源、模型服务和工具提供方。包括知网、万方、OpenAlex、Crossref、网页搜索、本地 PDF、DashScope 以及后续通过 MCP 接入的工具服务。敏感凭据不放在本表，而放入 `user_credential`。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 提供方唯一 ID。 |
+| `name` | `VARCHAR(64)` | `NOT NULL`、`UNIQUE` | 提供方系统标识，例如 `CNKI`、`WANFANG`、`OPENALEX`、`CROSSREF`、`WEB_SEARCH`、`LOCAL_PDF`、`DASHSCOPE`。 |
+| `display_name` | `VARCHAR(128)` | `NOT NULL` | 控制台展示名称，例如“知网”“OpenAlex”。 |
+| `provider_type` | `VARCHAR(32)` | `NOT NULL`、`DEFAULT 'ACADEMIC'`、`CHECK (provider_type IN ('ACADEMIC','WEB','LOCAL','AI','TOOL'))` | 提供方类型。区分学术库、网页、本地文件、AI 服务和工具服务。 |
+| `auth_type` | `VARCHAR(32)` | `NOT NULL`、`DEFAULT 'NONE'`、`CHECK (auth_type IN ('NONE','API_KEY','OAUTH','BASIC'))` | 认证方式。描述该提供方通常需要的认证类型。 |
+| `base_url` | `TEXT` | 可空 | 提供方基础访问地址。 |
+| `config_json` | `JSONB` | `NOT NULL`、`DEFAULT '{}'::jsonb` | 非敏感基础配置，例如接口版本、限速、超时时间。禁止保存 API Key 等敏感信息。 |
+| `enabled` | `BOOLEAN` | `NOT NULL`、`DEFAULT TRUE` | 是否启用该提供方。禁用后不应被检索或工具调度选用。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录最后更新时间。 |
+
+#### 12.2.3 `user_credential`
+
+**表作用**：保存用户自有 API Key 或第三方平台凭据，用于权威库检索、网页搜索和模型服务等场景。凭据必须加密存储，且只能由所属用户使用，满足多用户隔离和密钥管理要求。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 凭据唯一 ID。 |
+| `user_id` | `BIGINT` | `NOT NULL`、`REFERENCES user_account(id)` | 所属用户 ID。凭据归属该用户，禁止跨用户复用。 |
+| `provider` | `VARCHAR(64)` | `NOT NULL` | 凭据对应的提供方标识，逻辑上对应 `source_provider.name`，例如 `CNKI`、`WANFANG`、`DASHSCOPE`。 |
+| `secret_cipher` | `TEXT` | `NOT NULL` | 加密后的 API Key 或凭据密文。禁止保存明文。 |
+| `secret_tail` | `VARCHAR(16)` | 可空 | 凭据尾号，仅用于控制台脱敏展示，禁止展示完整密钥。 |
+| `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'ACTIVE'`、`CHECK (status IN ('ACTIVE','INVALID','DISABLED'))` | 凭据状态。`ACTIVE` 有效，`INVALID` 已失效，`DISABLED` 已禁用。 |
+| `expires_at` | `TIMESTAMPTZ` | 可空 | 凭据过期时间。为空表示未设置或不明确。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录最后更新时间。 |
+
+> 唯一约束：同一用户同一 `provider` 只能有一条凭据记录，由 `uk_user_credential_user_provider(user_id, provider)` 保证。
+
+#### 12.2.4 `research_topic`
+
+**表作用**：保存用户创建的调研专题，是调研任务的顶层业务对象。专题承载调研主题、时间范围、资料类型偏好和排除条件；删除专题默认采用软删除，便于回溯历史任务、资料和报告。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 专题唯一 ID。 |
+| `owner_id` | `BIGINT` | `NOT NULL`、`REFERENCES user_account(id)` | 专题所属用户 ID，用于多用户隔离。 |
+| `name` | `VARCHAR(255)` | `NOT NULL` | 专题名称。 |
+| `topic` | `TEXT` | `NOT NULL` | 调研主题详细描述。 |
+| `time_range` | `VARCHAR(64)` | 可空 | 资料时间范围，例如 `2020-2026`。 |
+| `preferences` | `JSONB` | `NOT NULL`、`DEFAULT '{}'::jsonb` | 资料类型、来源偏好、检索偏好等结构化配置。 |
+| `exclude_keywords` | `JSONB` | `NOT NULL`、`DEFAULT '[]'::jsonb` | 排除关键词数组。 |
+| `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'NORMAL'`、`CHECK (status IN ('NORMAL','DELETED'))` | 专题状态。`NORMAL` 正常，`DELETED` 已删除。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录最后更新时间。 |
+| `deleted_at` | `TIMESTAMPTZ` | 可空 | 软删除时间。仅当 `status = 'DELETED'` 时有业务意义。 |
+
+#### 12.2.5 `research_task`
+
+**表作用**：保存一次异步调研任务的状态机信息。任务由专题发起，贯穿规划、检索、评估、精读、融合、写作、校验、完成、失败和取消等状态；同时记录当前节点、重试次数、补检轮次和流程模板关联。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 任务唯一 ID。 |
+| `topic_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_topic(id)` | 所属专题 ID。通过专题追溯到用户。 |
+| `workflow_template_id` | `BIGINT` | 可空；在 `workflow_template` 建表后通过 `ALTER TABLE` 添加外键 `REFERENCES workflow_template(id)` | 使用的 Agent 工作流模板 ID。为空时表示使用默认流程。 |
+| `status` | `VARCHAR(32)` | `NOT NULL`、`DEFAULT 'CREATED'`、`CHECK (status IN ('CREATED','PLANNING','RETRIEVING','EVALUATING','READING','FUSING','WRITING','VALIDATING','COMPLETED','RETRYING','FAILED','CANCELLED'))` | 当前任务状态，与文档 6.1 状态机一致。 |
+| `current_node` | `VARCHAR(64)` | 可空 | 当前执行的 Agent 节点或流程节点。 |
+| `retrieval_round` | `INTEGER` | `NOT NULL`、`DEFAULT 0` | 当前检索或补检轮次。 |
+| `max_retrieval_rounds` | `INTEGER` | `NOT NULL`、`DEFAULT 2` | 允许的最大检索或补检轮次，用于控制成本和避免无限循环。 |
+| `retry_count` | `INTEGER` | `NOT NULL`、`DEFAULT 0` | 当前任务已重试次数。 |
+| `max_retry_count` | `INTEGER` | `NOT NULL`、`DEFAULT 3` | 允许的最大重试次数。 |
+| `error_message` | `TEXT` | 可空 | 最近一次失败原因。 |
+| `started_at` | `TIMESTAMPTZ` | 可空 | 任务开始时间。 |
+| `finished_at` | `TIMESTAMPTZ` | 可空 | 任务完成、失败或取消的结束时间。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录最后更新时间。 |
+
+#### 12.2.6 `research_plan`
+
+**表作用**：保存规划 Agent 输出的结构化调研计划。同一任务可以产生多个版本，支持重规划；旧版本通过状态标记为 `SUPERSEDED`，当前生效版本为 `ACTIVE`。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 计划唯一 ID。 |
+| `task_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_task(id)` | 所属任务 ID。 |
+| `version` | `INTEGER` | `NOT NULL`、`DEFAULT 1`；与 `task_id` 组成唯一索引 | 计划版本号，同一任务内唯一。 |
+| `plan_json` | `JSONB` | `NOT NULL` | 结构化调研计划 JSON，保存检索关键词、子任务、执行计划等。 |
+| `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'ACTIVE'`、`CHECK (status IN ('ACTIVE','SUPERSEDED'))` | 计划状态。`ACTIVE` 当前有效，`SUPERSEDED` 已被新版本替代。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+
+#### 12.2.7 `source_material`
+
+**表作用**：保存调研过程中收集到的资料元数据，覆盖权威库、开放学术源、网页和本地 PDF。该表承接检索、去重、评分、过滤和来源索引，是后续 RAG 精读和证据引用的来源基础。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 资料唯一 ID。 |
+| `topic_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_topic(id)` | 所属专题 ID。用于专题资料归集和用户隔离。 |
+| `task_id` | `BIGINT` | 可空、`REFERENCES research_task(id)` | 采集该资料的任务 ID。为空表示跨任务共享或用户手工上传。 |
+| `title` | `VARCHAR(512)` | `NOT NULL` | 资料标题。 |
+| `url` | `TEXT` | 可空 | 资料原始链接。网页资料通常必填。 |
+| `doi` | `VARCHAR(128)` | 可空 | 文献 DOI，用于去重和元数据补全。 |
+| `external_id` | `VARCHAR(128)` | 可空；与 `provider` 组成唯一索引 | 来源平台外部 ID。本地 PDF 可保存对象存储对象键。 |
+| `source_type` | `VARCHAR(32)` | `NOT NULL`、`CHECK (source_type IN ('AUTHORITATIVE','OPEN_ACADEMIC','WEB','PDF'))` | 资料类型，区分权威库、开放学术源、网页和本地 PDF。 |
+| `provider` | `VARCHAR(64)` | `NOT NULL` | 具体来源标识，例如 `CNKI`、`WANFANG`、`OPENALEX`、`WEB_SEARCH`、`LOCAL_PDF`。 |
+| `published_at` | `TIMESTAMPTZ` | 可空 | 资料发布时间。 |
+| `authors_json` | `JSONB` | `NOT NULL`、`DEFAULT '[]'::jsonb` | 作者列表 JSON。 |
+| `abstract_text` | `TEXT` | 可空 | 摘要文本。 |
+| `quality_score` | `NUMERIC(5,4)` | 可空、`CHECK (quality_score IS NULL OR (quality_score >= 0 AND quality_score <= 1))` | 质量评分，范围 0 到 1，由评估 Agent 或规则引擎生成。 |
+| `relevance_score` | `NUMERIC(5,4)` | 可空、`CHECK (relevance_score IS NULL OR (relevance_score >= 0 AND relevance_score <= 1))` | 相关性评分，范围 0 到 1。 |
+| `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'ACTIVE'`、`CHECK (status IN ('ACTIVE','FILTERED','DELETED'))` | 资料状态。`ACTIVE` 有效，`FILTERED` 被过滤，`DELETED` 已删除。 |
+| `raw_metadata` | `JSONB` | `NOT NULL`、`DEFAULT '{}'::jsonb` | 来源平台原始元数据 JSON。本地 PDF 的文件名、大小、页数等信息可存于此，敏感字段必须脱敏。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录最后更新时间。 |
+
+#### 12.2.8 `document_chunk`
+
+**表作用**：保存资料切片文本及其向量表示，是 RAG 精读和相似度检索的核心表。每篇资料可被切成多个分片，分片保留章节、页码和 URL 锚点，用于后续证据定位。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 分片唯一 ID。 |
+| `material_id` | `BIGINT` | `NOT NULL`、`REFERENCES source_material(id)` | 所属资料 ID。 |
+| `chunk_index` | `INTEGER` | `NOT NULL`；与 `material_id` 组成唯一索引 | 同一资料内的分片序号，需保持递增或一致规则。 |
+| `section_title` | `VARCHAR(255)` | 可空 | 分片所属章节标题。 |
+| `content` | `TEXT` | `NOT NULL` | 分片文本内容。 |
+| `embedding` | `vector(1024)` | 可空；建立 HNSW 向量索引，见 12.3 | 文本向量，使用 PGVector，当前维度为 1024。 |
+| `page_no` | `INTEGER` | 可空 | PDF 页码，网页资料可为空。 |
+| `url_anchor` | `TEXT` | 可空 | 网页锚点或定位信息。 |
+| `token_count` | `INTEGER` | 可空 | 分片 Token 数量，用于成本控制和上下文长度计算。 |
+| `metadata` | `JSONB` | `NOT NULL`、`DEFAULT '{}'::jsonb` | 分片附加元数据，例如分块策略、章节路径。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+
+#### 12.2.9 `agent_node_record`
+
+**表作用**：记录每个任务中各 Agent 节点的执行情况，用于过程追踪、失败排查、重试统计和 Token 成本核算。Agent 是 `agent-worker` 内的组件，不作为独立微服务拆分。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 节点记录唯一 ID。 |
+| `task_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_task(id)` | 所属任务 ID。 |
+| `agent_type` | `VARCHAR(64)` | `NOT NULL` | Agent 类型，例如 `PLANNING`、`RETRIEVAL`、`EVALUATION`、`READING`、`FUSION`、`WRITING`、`VALIDATION`。 |
+| `node_name` | `VARCHAR(128)` | 可空 | Spring AI Alibaba Graph 中的节点名称。 |
+| `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'RUNNING'`、`CHECK (status IN ('RUNNING','RETRYING','SUCCESS','FAILED','SKIPPED'))` | 节点执行状态。 |
+| `input_summary` | `TEXT` | 可空 | 输入摘要。不保存完整大模型上下文。 |
+| `output_summary` | `TEXT` | 可空 | 输出摘要。不保存完整模型输出。 |
+| `retry_count` | `INTEGER` | `NOT NULL`、`DEFAULT 0` | 该节点重试次数。 |
+| `duration_ms` | `BIGINT` | 可空 | 节点执行耗时，单位毫秒。 |
+| `token_usage` | `JSONB` | `NOT NULL`、`DEFAULT '{}'::jsonb` | Token 消耗统计 JSON，例如 `input_tokens`、`output_tokens`、`total_tokens`、`model`。 |
+| `error_message` | `TEXT` | 可空 | 节点失败原因。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `finished_at` | `TIMESTAMPTZ` | 可空 | 节点结束时间。 |
+
+#### 12.2.10 `tool_call_log`
+
+**表作用**：记录 Tool Service、MCP 工具、PDF 解析和向量检索等外部工具调用情况。该表用于调用链追踪、失败降级分析、耗时统计和安全审计。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 调用日志唯一 ID。 |
+| `task_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_task(id)` | 所属任务 ID。 |
+| `agent_node_id` | `BIGINT` | 可空、`REFERENCES agent_node_record(id)` | 关联的 Agent 节点记录 ID。 |
+| `tool_name` | `VARCHAR(128)` | `NOT NULL` | 工具名称，例如 `WEB_SEARCH`、`PDF_PARSER`、`PGVECTOR_SEARCH`。 |
+| `request_params` | `JSONB` | `NOT NULL`、`DEFAULT '{}'::jsonb` | 脱敏后的请求参数 JSON。禁止保存 API Key、Cookie、Token。 |
+| `response_summary` | `TEXT` | 可空 | 响应摘要，不保存完整响应体。 |
+| `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'SUCCESS'`、`CHECK (status IN ('SUCCESS','FAILED','TIMEOUT'))` | 调用状态。 |
+| `duration_ms` | `BIGINT` | 可空 | 调用耗时，单位毫秒。 |
+| `error_message` | `TEXT` | 可空 | 调用错误信息。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 调用发生时间。 |
+
+#### 12.2.11 `research_report`
+
+**表作用**：保存调研任务生成的 Markdown 报告正文。同一任务允许多个报告版本，导出服务基于该表内容生成 `MD`、`TXT`、`DOCX` 或 `PDF` 文件。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 报告唯一 ID。 |
+| `task_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_task(id)` | 生成该报告的任务 ID。 |
+| `topic_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_topic(id)` | 报告所属专题 ID。 |
+| `title` | `VARCHAR(255)` | 可空 | 报告标题。 |
+| `version` | `INTEGER` | `NOT NULL`、`DEFAULT 1`；与 `task_id` 组成唯一索引 | 报告版本号，同一任务内唯一。 |
+| `content_md` | `TEXT` | `NOT NULL` | Markdown 格式报告正文。 |
+| `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'DRAFT'`、`CHECK (status IN ('DRAFT','COMPLETED','ARCHIVED'))` | 报告状态。草稿、完成或归档。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录最后更新时间。 |
+
+#### 12.2.12 `evidence_ref`
+
+**表作用**：保存报告结论与原始资料片段之间的绑定关系，是证据模型和结论溯源的核心表。该表支撑报告中 `[E-001]` 形式的引用编号、原文摘录、页码或 URL 锚点定位，以及校验 Agent 的证据校验状态。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 证据记录唯一 ID。 |
+| `evidence_no` | `VARCHAR(32)` | 可空；与 `report_id` 组成部分唯一索引，仅非空值生效 | 证据编号，例如 `E-001`，同一报告内唯一。 |
+| `task_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_task(id)` | 所属任务 ID。 |
+| `report_id` | `BIGINT` | 可空、`REFERENCES research_report(id)` | 引用该证据的报告 ID。报告草稿阶段可为空。 |
+| `material_id` | `BIGINT` | `NOT NULL`、`REFERENCES source_material(id)` | 来源资料 ID。 |
+| `chunk_id` | `BIGINT` | 可空、`REFERENCES document_chunk(id)` | 来源文档分片 ID。 |
+| `statement` | `TEXT` | 可空 | 报告中使用该证据的表述。 |
+| `quote` | `TEXT` | 可空 | 来自资料的原文摘录。 |
+| `page_no` | `INTEGER` | 可空 | PDF 页码定位。 |
+| `url_anchor` | `TEXT` | 可空 | 网页锚点或 URL 定位。 |
+| `score` | `NUMERIC(5,4)` | 可空、`CHECK (score IS NULL OR (score >= 0 AND score <= 1))` | 证据强度评分，范围 0 到 1。 |
+| `used_by_agent` | `VARCHAR(64)` | 可空 | 使用该证据的 Agent 类型。 |
+| `verification_status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'UNVERIFIED'`、`CHECK (verification_status IN ('UNVERIFIED','PASSED','DOUBT'))` | 证据校验状态。未校验、通过或存疑。 |
+| `metadata` | `JSONB` | `NOT NULL`、`DEFAULT '{}'::jsonb` | 证据附加元数据 JSON。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+
+#### 12.2.13 `report_snapshot`
+
+**表作用**：保存报告的历史版本快照，用于报告更新后回溯旧版本。快照保留 Markdown 正文和备注，便于比较不同版本的报告内容。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 快照唯一 ID。 |
+| `report_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_report(id)` | 所属报告 ID。 |
+| `version` | `INTEGER` | `NOT NULL`；与 `report_id` 组成唯一索引 | 快照版本号。 |
+| `content_md` | `TEXT` | `NOT NULL` | 快照中的 Markdown 正文。 |
+| `note` | `TEXT` | 可空 | 快照备注，例如生成原因或校验结论。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+
+#### 12.2.14 `export_task`
+
+**表作用**：保存用户触发的报告导出任务。导出服务基于报告正文按用户指定格式生成单个文件；用户未指定格式时默认 `PDF`。导出文件地址保存到 MinIO。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 导出任务唯一 ID。 |
+| `report_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_report(id)` | 待导出的报告 ID。 |
+| `format` | `VARCHAR(10)` | `NOT NULL`、`DEFAULT 'PDF'`、`CHECK (format IN ('MD','TXT','DOCX','PDF'))` | 用户指定导出格式；未指定时默认 `PDF`。 |
+| `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'PENDING'`、`CHECK (status IN ('PENDING','PROCESSING','SUCCESS','FAILED'))` | 导出状态。排队、生成中、成功或失败。 |
+| `file_name` | `VARCHAR(255)` | 可空 | 导出文件名。 |
+| `file_url` | `TEXT` | 可空 | 导出文件在 MinIO 中的访问地址。 |
+| `error_message` | `TEXT` | 可空 | 导出失败原因。 |
+| `requested_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 用户请求导出时间。 |
+| `finished_at` | `TIMESTAMPTZ` | 可空 | 导出完成或失败时间。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录最后更新时间。 |
+
+#### 12.2.15 `audit_log`
+
+**表作用**：记录登录、专题创建或删除、任务发起或取消、报告导出、凭据变更、权限变更和配置变更等敏感操作。该表用于管理审计和安全合规，详情字段必须脱敏。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 审计日志唯一 ID。 |
+| `user_id` | `BIGINT` | 可空、`REFERENCES user_account(id)` | 操作用户 ID。系统内部操作时可为空。 |
+| `action` | `VARCHAR(64)` | `NOT NULL` | 操作类型，例如 `LOGIN`、`DELETE_TOPIC`、`EXPORT_REPORT`。 |
+| `resource_type` | `VARCHAR(64)` | 可空 | 操作对象类型，例如 `TOPIC`、`TASK`、`REPORT`。 |
+| `resource_id` | `VARCHAR(128)` | 可空 | 操作对象 ID。 |
+| `detail` | `JSONB` | `NOT NULL`、`DEFAULT '{}'::jsonb` | 操作详情 JSON。必须脱敏，禁止保存完整密钥、Token 或用户上传文件内容。 |
+| `ip_address` | `INET` | 可空 | 操作来源 IP。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 操作发生时间。 |
+
+#### 12.2.16 `workflow_template`
+
+**表作用**：保存可复用的 Agent Graph 流程定义，不同调研场景可以选择不同 Agent 组合。定义内容包含节点、边、条件分支、并行分支和循环规则，支撑 F10 流程模板能力。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 模板唯一 ID。 |
+| `name` | `VARCHAR(128)` | `NOT NULL`；与 `version` 组成唯一索引 | 模板名称。 |
+| `version` | `INTEGER` | `NOT NULL`、`DEFAULT 1`；与 `name` 组成唯一索引 | 模板版本号。 |
+| `description` | `TEXT` | 可空 | 模板说明。 |
+| `definition_json` | `JSONB` | `NOT NULL` | 流程定义 JSON，包含节点、边、条件分支、并行分支和循环规则。 |
+| `enabled` | `BOOLEAN` | `NOT NULL`、`DEFAULT TRUE` | 是否启用该模板。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录最后更新时间。 |
+
+#### 12.2.17 `task_event`
+
+**表作用**：记录 RabbitMQ 任务事件、状态变更事件和执行结果事件，用于异步链路追踪、消息丢失或重复消费排查，以及任务执行时间线回放。
+
+| 字段 | 类型 | 约束 | 含义 |
+| --- | --- | --- | --- |
+| `id` | `BIGSERIAL` | `PRIMARY KEY` | 事件记录唯一 ID。 |
+| `task_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_task(id)` | 所属任务 ID。 |
+| `event_type` | `VARCHAR(64)` | `NOT NULL` | 事件类型，例如 `TASK_CREATED`、`TASK_STATUS_CHANGED`、`AGENT_NODE_COMPLETED`。 |
+| `event_status` | `VARCHAR(32)` | 可空 | 事件处理状态。 |
+| `message_id` | `VARCHAR(128)` | 可空 | RabbitMQ 消息 ID，用于排查重复消费或消息丢失。 |
+| `payload` | `JSONB` | `NOT NULL`、`DEFAULT '{}'::jsonb` | 脱敏后的事件载荷 JSON。 |
+| `error_message` | `TEXT` | 可空 | 事件处理失败原因。 |
+| `occurred_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 事件发生时间。 |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`、`DEFAULT CURRENT_TIMESTAMP` | 记录创建时间。 |
 
 ### 12.3 索引建议
 
-- `research_task(topic_id, status)`
-- `source_material(topic_id, source_type)`
-- `source_material(doi)`、`source_material(url)`
-- `document_chunk(material_id, chunk_index)`
-- `agent_node_record(task_id, agent_type)`
-- `tool_call_log(task_id, tool_name)`
-- `evidence_ref(report_id, material_id)`
-- `user_credential(user_id, provider)` 唯一索引
-- PGVector 向量索引按规模选择 HNSW / IVFFlat
+索引最终以 `V1__init_schema.sql` 中已创建的索引为准，分为唯一约束索引、普通业务索引和向量索引三类。
+
+#### 12.3.1 唯一约束索引
+
+| 索引 | 字段 | 用途 |
+| --- | --- | --- |
+| `user_account` 内置唯一约束 | `username` | 保证登录标识唯一 |
+| `uk_user_credential_user_provider` | `user_id, provider` | 防止同一用户重复配置同一提供方凭据 |
+| `uk_research_plan_task_version` | `task_id, version` | 保证同一任务的计划版本唯一 |
+| `uk_source_material_provider_external` | `provider, external_id` | 防止同一来源资料重复入库 |
+| `uk_document_chunk_material_index` | `material_id, chunk_index` | 防止同一资料重复分片 |
+| `uk_research_report_task_version` | `task_id, version` | 保证同一任务的报告版本唯一 |
+| `uk_evidence_ref_report_evidence_no` | `report_id, evidence_no` | 保证同一报告内证据编号唯一，仅对非空值生效 |
+| `uk_report_snapshot_report_version` | `report_id, version` | 保证报告快照版本唯一 |
+| `uk_workflow_template_name_version` | `name, version` | 保证流程模板版本唯一 |
+| `source_provider` 内置唯一约束 | `name` | 保证提供方系统标识唯一 |
+
+#### 12.3.2 普通业务索引
+
+| 表 | 索引字段 | 用途 |
+| --- | --- | --- |
+| `research_topic` | `owner_id, status, created_at` | 用户专题列表与软删除过滤 |
+| `research_task` | `topic_id, status` | 按专题查询任务状态 |
+| `research_task` | `status, created_at` | 任务列表与状态筛选 |
+| `source_material` | `topic_id, source_type` | 按专题和来源类型查看资料 |
+| `source_material` | `topic_id, status` | 按专题查看有效、过滤或删除资料 |
+| `source_material` | `task_id` | 按任务查看采集资料 |
+| `source_material` | `doi` | DOI 去重与查询 |
+| `source_material` | `url` | URL 去重与查询 |
+| `document_chunk` | `material_id, page_no` | 按资料和页码定位分片 |
+| `agent_node_record` | `task_id, agent_type` | 按任务查询 Agent 节点 |
+| `agent_node_record` | `task_id, status` | 按任务查询节点状态 |
+| `tool_call_log` | `task_id, tool_name` | 按任务查询工具调用 |
+| `tool_call_log` | `agent_node_id` | 按 Agent 节点查询工具调用 |
+| `research_report` | `topic_id, version` | 按专题查询报告版本 |
+| `evidence_ref` | `report_id, material_id` | 报告来源索引 |
+| `evidence_ref` | `report_id, verification_status` | 引用校验与状态筛选 |
+| `evidence_ref` | `task_id` | 按任务查询证据 |
+| `export_task` | `report_id, status` | 查询报告导出任务 |
+| `export_task` | `status, requested_at` | 导出队列与状态筛选 |
+| `audit_log` | `user_id, action` | 按用户和操作类型查询审计日志 |
+| `audit_log` | `user_id, created_at` | 按用户和时间查询审计日志 |
+| `task_event` | `task_id, event_type` | 按任务查询事件 |
+| `task_event` | `task_id, occurred_at` | 按任务时间线查询事件 |
+| `task_event` | `message_id` | RabbitMQ 消息排查 |
+
+#### 12.3.3 向量索引
+
+| 索引 | 字段 | 用途 |
+| --- | --- | --- |
+| `idx_document_chunk_embedding_hnsw` | `embedding vector(1024)` | 使用 `hnsw (vector_cosine_ops)` 支撑 PGVector 相似度检索 |
+
+当前默认采用 HNSW。若后续数据量、召回率或延迟表现发生变化，可在新增迁移脚本中调整索引参数或评估 IVFFlat，但不直接修改已执行的 V1 脚本。
 
 ### 12.4 数据保留
 
@@ -818,7 +1094,7 @@ web/
 | `DASHSCOPE_MODEL` | 默认对话模型 | `qwen-plus` |
 | `DASHSCOPE_EMBEDDING_MODEL` | 默认向量模型 | `text-embedding-v3` |
 | `DB_URL` | PostgreSQL 连接串 | `jdbc:postgresql://127.0.0.1:5432/deep_research` |
-| `DB_USERNAME` / `DB_PASSWORD` | 数据库账号 | 由环境注入 |
+| `DB_USERNAME` / `PG_DB_PASSWORD` | 数据库账号 | 由环境注入 |
 | `REDIS_HOST` / `REDIS_PORT` | Redis 地址 | `127.0.0.1:6379` |
 | `RABBITMQ_HOST` / `RABBITMQ_PORT` | RabbitMQ 地址 | `127.0.0.1:5672` |
 | `RABBITMQ_USERNAME` / `RABBITMQ_PASSWORD` | RabbitMQ 账号 | 由环境注入 |
