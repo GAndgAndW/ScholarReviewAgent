@@ -59,6 +59,7 @@ spring:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
 
 # MyBatis-Plus 配置：Mapper XML 可选，当前登录接口使用 BaseMapper 与 LambdaQueryWrapper
 mybatis-plus:

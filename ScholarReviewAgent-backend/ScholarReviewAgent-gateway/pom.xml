@@ -61,10 +61,23 @@
             <artifactId>spring-cloud-alibaba-sentinel-gateway</artifactId>
         </dependency>
 
-        <!-- SpringDoc WebFlux UI：Gateway 基于 WebFlux，因此使用 WebFlux 版本接口文档；版本 2.10.1 由父 POM 管理 -->
+        <!-- SpringDoc WebFlux UI：Gateway 基于 WebFlux，因此使用 WebFlux 版本接口文档 -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+        </dependency>
+
+        <!-- 公共库：统一响应、错误码、服务名常量与 JWT 工具 -->
+        <dependency>
+            <groupId>com.scholarreviewagent</groupId>
+            <artifactId>ScholarReviewAgent-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Redis Reactive：Gateway 基于 WebFlux，使用响应式 Redis 检查 Token 黑名单 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis-reactive</artifactId>
         </dependency>
     </dependencies>
 

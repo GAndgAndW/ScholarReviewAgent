@@ -44,9 +44,16 @@ spring:
       transport:
         # Sentinel Dashboard 地址，用于查看限流、熔断等规则
         dashboard: ${SENTINEL_DASHBOARD:127.0.0.1:8858}
-      # 是否在应用启动时立即初始化 Sentinel 客户端。
-      # 开启后更容易在控制台看到该服务，适合开发和联调。
+      # 是否在应用启动时立即初始化 Sentinel 客户端
+      # 开启后更容易在控制台看到该服务，适合开发和联调
       eager: true
+
+    data:
+      redis:
+        host: ${REDIS_HOST:127.0.0.1}
+        port: ${REDIS_PORT:6379}
+        password: ${REDIS_PASSWORD:}
+        database: ${REDIS_DATABASE:0}
 
     gateway:
       discovery:
@@ -117,6 +124,12 @@ springdoc:
   swagger-ui:
     # Swagger UI 页面地址
     path: /swagger-ui/index.html
+
+# JWT 配置：Gateway 与 data-service 必须使用相同密钥
+security:
+  jwt:
+    secret: ${JWT_SECRET:local-development-jwt-secret-key-must-be-at-least-32-bytes}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
 
 # ============================================================
 # Actuator 监控配置
