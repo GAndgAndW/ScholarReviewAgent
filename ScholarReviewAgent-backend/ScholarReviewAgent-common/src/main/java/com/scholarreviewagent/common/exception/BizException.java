@@ -13,19 +13,19 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class BizException extends RuntimeException {
 
-    /** 序列化版本号，用于异常对象跨 JVM 传输时保持版本兼容。 */
+    // 序列化版本号，用于异常对象跨 JVM 传输时保持版本兼容。
     private static final long serialVersionUID = 1L;
 
-    /** 业务错误码，用于前端按错误码进行差异化处理。 */
-    private final int code;
+    /** 字符串业务错误码，用于前端按错误码进行差异化处理。 */
+    private final String code;
 
     /**
      * 创建业务异常。
      *
-     * @param code    业务错误码
+     * @param code    字符串业务错误码
      * @param message 异常提示信息
      */
-    public BizException(int code, String message) {
+    public BizException(String code, String message) {
         super(message);
         this.code = code;
     }

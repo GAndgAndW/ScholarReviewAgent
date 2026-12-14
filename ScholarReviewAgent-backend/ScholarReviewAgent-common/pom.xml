@@ -18,12 +18,35 @@
 
     <dependencies>
         <!--
-            本模块不新增业务依赖，仅继承父 POM 中的通用依赖：
+            继承父 POM 中的通用依赖：
             1. lombok:1.18.40，optional
             2. spring-boot-configuration-processor:3.5.6，optional
             3. spring-boot-starter-actuator:3.5.6
             4. spring-boot-starter-test:3.5.6，test scope
         -->
+
+        <!-- JWT API：供公共安全组件签发和解析 Token 使用 -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+
+        <!-- JWT 实现：运行时提供签名与解析实现 -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- JWT Jackson 支持：运行时负责 Claims 与 JSON 的转换 -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
     </dependencies>
 
     <!-- 公共库不是可执行 Spring Boot 服务，不声明 spring-boot-maven-plugin -->
