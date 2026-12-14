@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 用户基础信息 VO。
+ * 用户基础信息 VO
  *
  * <p>用于登录响应和当前用户查询接口，禁止包含密码哈希等敏感字段。</p>
  */
@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UserInfoVo {
 
-    // 序列化版本号，用于跨 JVM 传输时保持对象版本兼容。
+    // 序列化版本号，用于跨 JVM 传输时保持对象版本兼容
     private static final long serialVersionUID = 1L;
 
     /** 用户唯一 ID。 */

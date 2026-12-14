@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
- * 数据服务启动类。
+ * 数据服务启动类
  *
  * <p>负责专题、任务、资料、Agent 记录、日志、报告与向量等数据持久化能力。</p>
  */
@@ -18,7 +18,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 public class DataServiceApplication {
 
     /**
-     * 启动数据服务。
+     * 启动数据服务
      *
      * @param args Spring Boot 启动参数
      */

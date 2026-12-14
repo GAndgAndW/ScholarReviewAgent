@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 
 /**
- * 登录响应 VO。
+ * 登录响应 VO
  *
  * <p>登录成功后返回 JWT、Token 类型、有效期和用户基础信息。</p>
  */
@@ -20,10 +20,10 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class LoginResponseVo implements Serializable {
 
-    // Bearer Token 类型常量。
+    // Bearer Token 类型常量
     public static final String TOKEN_TYPE_BEARER = "Bearer";
 
-    // 序列化版本号，用于跨 JVM 传输时保持对象版本兼容。
+    // 序列化版本号，用于跨 JVM 传输时保持对象版本兼容
     private static final long serialVersionUID = 1L;
 
     /** JWT 访问令牌。 */

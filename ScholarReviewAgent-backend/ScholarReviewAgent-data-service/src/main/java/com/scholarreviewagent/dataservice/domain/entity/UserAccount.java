@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 用户账号实体。
+ * 用户账号实体
  *
  * <p>对应数据库表 user_account，用于登录认证和用户资料查询。</p>
  */
@@ -15,7 +15,7 @@ import lombok.Data;
 @TableName("user_account")
 public class UserAccount {
 
-    // 序列化版本号，用于跨 JVM 传输时保持对象版本兼容。
+    // 序列化版本号，用于跨 JVM 传输时保持对象版本兼容
     private static final long serialVersionUID = 1L;
 
     /** 用户唯一 ID。 */

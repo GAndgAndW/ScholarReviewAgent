@@ -6,7 +6,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * 密码编码器配置类。
+ * 密码编码器配置类
  *
  * <p>提供 BCrypt 密码编码器，用于密码哈希校验。</p>
  */
@@ -14,7 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class PasswordEncoderConfig {
 
     /**
-     * 构建 BCrypt 密码编码器。
+     * 构建 BCrypt 密码编码器
      *
      * @return 密码编码器
      */

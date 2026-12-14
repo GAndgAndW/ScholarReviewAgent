@@ -14,22 +14,22 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * JWT Token 提供者。
+ * JWT Token 提供者
  *
  * <p>负责创建访问 Token 和解析 Token 中的 Claim，不依赖具体业务服务。</p>
  */
 public class JwtTokenProvider {
 
-    // 用户 ID Claim 名称。
+    // 用户 ID Claim 名称
     public static final String CLAIM_USER_ID = "userId";
 
-    // 用户名 Claim 名称。
+    // 用户名 Claim 名称
     public static final String CLAIM_USERNAME = "username";
 
-    // 用户角色 Claim 名称。
+    // 用户角色 Claim 名称
     public static final String CLAIM_ROLES = "roles";
 
-    // 最小密钥字节数，HS256 要求密钥至少 32 字节。
+    // 最小密钥字节数，HS256 要求密钥至少 32 字节
     private static final int MIN_SECRET_BYTES = 32;
 
     /** 签名密钥。 */
@@ -39,7 +39,7 @@ public class JwtTokenProvider {
     private final long expirationSeconds;
 
     /**
-     * 创建 JWT Token 提供者。
+     * 创建 JWT Token 提供者
      *
      * @param secret             JWT 签名密钥，长度至少 32 字节
      * @param expirationSeconds  Token 有效期，单位秒
@@ -56,7 +56,7 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 创建访问 Token。
+     * 创建访问 Token
      *
      * @param userId   用户 ID
      * @param username 用户登录名
@@ -83,7 +83,7 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 解析 Token 中的 Claims。
+     * 解析 Token 中的 Claims
      *
      * @param token JWT 字符串
      * @return Token 中的 Claims
@@ -97,7 +97,7 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 获取 Token 有效期。
+     * 获取 Token 有效期
      *
      * @return 有效期，单位秒
      */

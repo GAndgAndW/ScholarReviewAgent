@@ -5,14 +5,14 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
- * 登录请求 DTO。
+ * 登录请求 DTO
  *
  * <p>承载用户登录时提交的账号和密码。</p>
  */
 @Data
 public class LoginRequestDto {
 
-    // 序列化版本号，用于跨 JVM 传输时保持对象版本兼容。
+    // 序列化版本号，用于跨 JVM 传输时保持对象版本兼容
     private static final long serialVersionUID = 1L;
 
     /** 用户登录名。 */

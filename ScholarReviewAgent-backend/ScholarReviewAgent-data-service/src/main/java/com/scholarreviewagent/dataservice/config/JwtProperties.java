@@ -4,7 +4,7 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * JWT 配置属性。
+ * JWT 配置属性
  *
  * <p>对应配置项 security.jwt.secret 与 security.jwt.expiration-seconds。</p>
  */

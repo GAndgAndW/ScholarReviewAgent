@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * 数据服务全局异常处理器。
+ * 数据服务全局异常处理器
  *
  * <p>将业务异常、参数校验异常和未知异常统一转换为 Result 响应。</p>
  */
@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     /**
-     * 处理业务异常。
+     * 处理业务异常
      *
      * @param exception 业务异常
      * @return 失败响应
@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理参数校验异常。
+     * 处理参数校验异常
      *
      * @param exception 参数校验异常
      * @return 失败响应
@@ -43,7 +43,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理未知异常。
+     * 处理未知异常
      *
      * @param exception 未知异常
      * @return 失败响应
