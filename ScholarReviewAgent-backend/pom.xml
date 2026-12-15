@@ -25,8 +25,6 @@
         <module>ScholarReviewAgent-gateway</module>
         <!-- 编排调度服务：任务状态机、Agent 流程编排与异步消息 -->
         <module>ScholarReviewAgent-orchestrator</module>
-        <!-- 多 Agent 执行服务：具体 Agent 与模型调用 -->
-        <module>ScholarReviewAgent-agent-worker</module>
         <!-- 工具服务：检索、PDF 解析、MCP 工具网关与 RAG -->
         <module>ScholarReviewAgent-tool-service</module>
         <!-- 数据服务：专题、任务、资料、日志、报告与向量持久化 -->

@@ -1,15 +1,15 @@
 ﻿# DeepResearch Agents 接口文档
 
 > 项目标识：deep-research-agents
-> 版本：v1.1.0
-> 更新日期：2026-12-08
+> 版本：v1.2.0
+> 更新日期：2026-12-15
 > 说明：维护 REST API、接口约定、请求/响应契约与调试方式。
 
 ## 1. 接口文档依赖
 
-### 1.1 MVC 服务
+### 1.1 Java MVC 服务
 
-适用于 `orchestrator`、`agent-worker`、`tool-service`、`data-service`、`export-service`：
+适用于 `orchestrator`、`tool-service`、`data-service`、`export-service`：
 
 ```xml
 <dependency>
@@ -19,7 +19,7 @@
 </dependency>
 ```
 
-### 1.2 WebFlux 服务
+### 1.2 Java WebFlux 服务
 
 适用于 `gateway`：
 
@@ -31,12 +31,27 @@
 </dependency>
 ```
 
-### 1.3 访问地址
+### 1.3 Python Agent Worker
+
+`agent-worker` 已调整为 Python 服务，不再使用 SpringDoc WebMVC。
+
+Python Agent Worker 使用 FastAPI 或等价框架维护自身 OpenAPI 文档：
+
+```text
+/openapi.json
+/docs
+```
+
+跨语言接口契约使用 OpenAPI、JSON Schema 或 Protobuf 定义，Java 与 Python 之间的长流程通过 RabbitMQ 交互，短时调用通过 REST 或 gRPC 交互。
+
+### 1.4 访问地址
 
 | 用途 | 地址 |
 | --- | --- |
-| Swagger UI | `http://{host}:8080/swagger-ui/index.html` |
-| OpenAPI JSON | `http://{host}:8080/v3/api-docs` |
+| Gateway Swagger UI | `http://{host}:8080/swagger-ui/index.html` |
+| Gateway OpenAPI JSON | `http://{host}:8080/v3/api-docs` |
+| Python Agent Worker OpenAPI JSON | `http://{agent-worker-host}:{agent-worker-port}/openapi.json` |
+| Python Agent Worker Docs | `http://{agent-worker-host}:{agent-worker-port}/docs` |
 
 ---
 
@@ -54,7 +69,14 @@ http://{host}:8080/deep/research
 POST http://{host}:8080/deep/research/auth/login
 ```
 
-服务内部直连通过 Nacos 服务名 + OpenFeign 调用，不经过 Gateway。
+Java 服务内部直连通过 Nacos 服务名 + OpenFeign 调用，不经过 Gateway。
+
+Java 与 Python Agent Worker 之间按契约交互：
+
+- 长流程任务通过 RabbitMQ 事件传递
+- 短时推理通过 REST 或 gRPC 调用
+- `taskId`、`topicId`、`userId`、`traceId`、`requestId` 必须透传
+- Python Agent Worker 不直接写业务库，结果统一通过 Java 服务落库
 
 ---
 
@@ -3542,17 +3564,17 @@ GET /deep/research/admin/metrics
 | 3 | 创建专题与任务 | Orchestrator → Data Service | 状态 `CREATED` |
 | 4 | 发送任务消息 | Orchestrator → RabbitMQ | 异步解耦 |
 | 5 | 消费任务 | Orchestrator | 状态 `PLANNING` |
-| 6 | 生成调研计划 | Agent Worker / 规划 Agent | 调用 DashScope |
+| 6 | 生成调研计划 | Python Agent Worker / LangGraph 规划节点 | LangChain 调用 DashScope |
 | 7 | 保存计划 | Orchestrator → Data Service | 写入 `research_plan` |
-| 8 | 并行检索 | Agent Worker / 检索 Agent | 调 Tool Service |
+| 8 | 并行检索 | Python Agent Worker / LangGraph 检索节点 | 调 Java Tool Service |
 | 9 | 调用外部工具 | Tool Service | 权威库/免费源/网页/PDF 解析/MCP 工具网关 |
 | 10 | 保存原始资料 | Tool Service → Data Service | 写入 `source_material` |
-| 11 | 去重与评分 | Agent Worker / 评估 Agent | 更新评分与过滤原因 |
+| 11 | 去重与评分 | Python Agent Worker / LangGraph 评估节点 | 更新评分与过滤原因 |
 | 12 | 解析与向量化 | Tool Service | 分块、Embedding、写 `document_chunk` |
-| 13 | 文档精读 | Agent Worker / 精读 Agent | RAG 查询 + 结构化抽取 |
-| 14 | 观点融合 | Agent Worker / 融合比对 Agent | 形成共识与分歧 |
-| 15 | 生成报告 | Agent Worker / 写作 Agent | 生成 Markdown 与证据引用 |
-| 16 | 校验报告 | Agent Worker / 校验 Agent | 检查引用与格式 |
+| 13 | 文档精读 | Python Agent Worker / LangGraph 精读节点 | RAG 查询 + 结构化抽取 |
+| 14 | 观点融合 | Python Agent Worker / LangGraph 融合节点 | 形成共识与分歧 |
+| 15 | 生成报告 | Python Agent Worker / LangGraph 写作节点 | 生成 Markdown 与证据引用 |
+| 16 | 校验报告 | Python Agent Worker / LangGraph 校验节点 | 检查引用与格式 |
 | 17 | 必要时补检 | Orchestrator | Loop 回检索节点 |
 | 18 | 完成任务 | Orchestrator | 状态 `COMPLETED` |
 | 19 | 用户查看报告 | Web 前端 | 经 Gateway 拉取 |
@@ -3575,10 +3597,12 @@ GET /deep/research/admin/metrics
 ## 13. 调试建议
 
 1. 启动 `docker compose up -d` 拉起中间件。
-2. 启动各后端服务，确认 Nacos 注册成功。
-3. 打开 `http://localhost:8080/swagger-ui/index.html`。
-4. 先调用 `/deep/research/auth/login` 获取 Token。
-5. 在 Swagger UI 点击 Authorize，填入 `Bearer {token}`。
-6. 按“专题 → 任务 → 报告 → 导出”顺序调试。
-7. 查看 `/actuator/health` 与 RabbitMQ/MinIO 控制台确认链路正常。
+2. 启动 Java 后端服务，确认 Nacos 注册成功。
+3. 启动 Python Agent Worker，确认 `/docs` 与 `/openapi.json` 可访问。
+4. 打开 `http://localhost:8080/swagger-ui/index.html`。
+5. 先调用 `/deep/research/auth/login` 获取 Token。
+6. 在 Swagger UI 点击 Authorize，填入 `Bearer {token}`。
+7. 按“专题 → 任务 → 报告 → 导出”顺序调试。
+8. 查看 `/actuator/health`、RabbitMQ 与 MinIO 控制台确认链路正常。
+9. 调试多 Agent 链路时，同时查看 Python Agent Worker 的 LangGraph 节点日志与 `agent_node_record` 数据。
 

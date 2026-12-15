@@ -2,8 +2,8 @@
 
 > 深度调研智能体平台
 > 项目标识：deep-research-agents
-> 版本：v1.1.0（需求基线 + 用户决策）
-> 更新日期：2026-12-05
+> 版本：v1.2.0（架构调整：Agent Worker 使用 Python LangGraph）
+> 更新日期：2026-12-15
 > 文档：REMADE.md（项目说明文档，沿用当前命名约定）
 
 ## 目录
@@ -42,12 +42,14 @@
 
 本文是 **需求基线与目标架构说明**，不是已完成功能清单。当前代码基座尚未落地，文中技术栈与模块划分表示“目标实现方式”，不表示代码已存在。
 
-v1.1.0 根据用户反馈更新了以下关键决策：
+v1.2.0 根据用户反馈更新了以下关键决策：
 
 - 支持用户提供自有 API Key 接入知网/万方等权威平台。
 - 报告支持 Markdown、TXT、DOCX、PDF 多格式导出；用户指定格式，未指定时默认 PDF。
 - 多 Agent 不拆成多个微服务，统一在 `agent-worker` 内编排。
-- Agent 编排框架确定为 Spring AI Alibaba Agent Framework（Graph / Supervisor / Routing）。
+- Agent 编排框架调整为 Python LangGraph，单 Agent 使用 Python LangChain / LangGraph 生态实现。
+- Java 侧继续承担网关、鉴权、任务编排、数据服务、工具服务和导出服务，不整体迁移到 Python。
+- Agent Worker 与 Java 平台服务通过 RabbitMQ、REST 或 gRPC 契约交互，业务数据写入统一收敛到 Java data-service。
 - 明确多用户隔离为线上必选项。
 - 大模型供应商确定为阿里云百炼 DashScope。
 - 消息队列确定引入 RabbitMQ。
@@ -276,7 +278,7 @@ DeepResearch Agents 是一个面向科研、技术预研与行业情报分析的
 - **校验 Agent**：检查引用完整性、格式一致性与明显矛盾。
 - 编排中心负责节点流转、状态推进、超时重试与迭代补检。
 
-重要：这些 Agent **不是七个独立微服务**，而是 `agent-worker` 内的可插拔组件。Agent 编排框架确定为 **Spring AI Alibaba Agent Framework 1.1.2.0**，使用 Graph API 配合 Supervisor / Routing 模式；任务级状态流转由 Orchestrator 的轻量状态机与 RabbitMQ 事件驱动完成。详见第 7.2、8.2 与 8.3 节。
+重要：这些 Agent **不是七个独立微服务**，而是 Python `agent-worker` 内的 LangGraph 节点。Agent 编排框架确定为 **Python LangGraph + LangChain**，使用状态图配合 Supervisor / Routing / Loop 模式；任务级状态流转仍由 Java Orchestrator 的轻量状态机与 RabbitMQ 事件驱动完成。详见第 7.2、8.2 与 8.3 节。
 
 ## 6. 业务流程与状态机
 
@@ -344,13 +346,13 @@ DeepResearch Agents 是一个面向科研、技术预研与行业情报分析的
 
 | 服务 | 职责 | 是否必须 | 拆分理由 |
 | --- | --- | --- | --- |
-| `deep-research-gateway` | 统一入口、路由、鉴权、限流 | 是 | 隔离外部流量与内部服务 |
-| `deep-research-orchestrator` | 任务状态机与 Agent 流程编排 | 是 | 调度逻辑变化频繁，需独立演进 |
-| `deep-research-agent-worker` | 具体 Agent 执行 | 是 | 可横向扩容，承载模型调用与长耗时任务 |
-| `deep-research-tool-service` | 外部检索、MCP 工具网关、PDF 解析、RAG 工具 | 是 | 外部 IO 密集，需隔离故障与限速 |
-| `deep-research-data-service` | 专题/任务/资料/日志/报告持久化 | 是 | 数据访问统一收敛 |
-| `deep-research-export-service` | 按用户指定格式异步导出，默认 PDF | 是 | 导出耗时且依赖外部转换组件 |
-| `deep-research-common` | 公共响应、异常、常量、工具 | 是 | 复用基础模型，非独立服务 |
+| `deep-research-gateway` | 统一入口、路由、鉴权、限流 | 是 | Java 承载网关与统一安全边界 |
+| `deep-research-orchestrator` | 任务状态机、RabbitMQ 事件与流程推进 | 是 | Java 负责任务级编排，保持业务状态稳定 |
+| `deep-research-agent-worker` | 多 Agent 图编排与具体 Agent 执行 | 是 | Python LangGraph 承载 Agent 推理、图状态与工具调用 |
+| `deep-research-tool-service` | 外部检索、MCP 工具网关、PDF 解析、RAG 工具 | 是 | Java 承载 IO 密集型工具适配，隔离故障与限速 |
+| `deep-research-data-service` | 专题/任务/资料/日志/报告持久化 | 是 | Java 统一负责数据访问与用户隔离 |
+| `deep-research-export-service` | 按用户指定格式异步导出，默认 PDF | 是 | Java 承载文件生成与对象存储 |
+| `deep-research-common` | 公共响应、异常、常量、工具 | 是 | Java 服务复用基础模型，非独立服务 |
 
 **为什么不把每个 Agent 拆成独立微服务？**
 
@@ -359,7 +361,7 @@ DeepResearch Agents 是一个面向科研、技术预研与行业情报分析的
 | 按职责拆分（推荐） | 服务数量少、边界稳定、上下文传递成本低 | Agent 粒度扩展性受限 |
 | 每个 Agent 一个服务 | 可独立扩容/隔离 | 服务爆炸、网络调用增多、上下文序列化复杂、状态一致性难、排障困难 |
 
-结论：当前采用**按职责拆分**。Agent 作为 `agent-worker` 内的组件存在。只有当某个 Agent 出现以下情况时才考虑独立成服务：
+结论：当前采用**按职责拆分**。Agent 作为 Python `agent-worker` 内的 LangGraph 节点存在，不拆成多个独立微服务。只有当某个 Agent 出现以下情况时才考虑独立成服务：
 
 - 需要特殊资源（GPU、沙箱、独立模型）。
 - 需要独立团队维护或独立发布。
@@ -384,13 +386,13 @@ DeepResearch Agents 是一个面向科研、技术预研与行业情报分析的
 
 **编排（Orchestration）** 指的是：决定“谁在什么时候做什么、输入是什么、输出给谁、失败怎么办、是否需要循环”。如果没有编排，代码通常会变成大量 `if-else` 串联，难以维护和扩展。
 
-Spring AI Alibaba 中常见的编排抽象：
+LangGraph 中常见的编排抽象：
 
 - **Node（节点）**：一个可执行单元，例如“检索 Agent 节点”“PDF 解析工具节点”。
 - **Edge（边）**：节点之间的流转关系。
 - **State（状态）**：在节点间传递的共享数据，例如任务 ID、资料列表、观点集。
 - **Conditional Edge（条件边）**：根据条件决定走向，例如“证据不足则回到检索节点”。
-- **Aggregation（聚合）**：多个并行节点结果如何合并，例如 AllOf（全部完成）或 AnyOf（任一完成）。
+- **Aggregation（聚合）**：多个并行节点结果如何合并，例如全部完成或任一完成。
 
 常见模式：
 
@@ -430,17 +432,28 @@ Spring AI Alibaba 中常见的编排抽象：
 
 | 层次 | 框架/方式 | 职责 |
 | --- | --- | --- |
-| Agent 内部编排 | **Spring AI Alibaba Agent Framework 1.1.2.0**（Graph API + Supervisor / Routing） | 定义 Agent 节点、条件边、并行分支、循环补检、上下文 State |
-| 任务级编排 | Orchestrator 轻量状态机 + RabbitMQ 事件驱动 | 任务创建、状态推进、消息分发、失败重试、进度事件 |
+| Agent 内部编排 | **Python LangGraph + LangChain** | 定义 Agent 节点、条件边、并行分支、循环补检、图状态与工具调用 |
+| 任务级编排 | Java Orchestrator 轻量状态机 + RabbitMQ 事件驱动 | 任务创建、状态推进、消息分发、失败重试、进度事件 |
+| Java / Python 衔接 | RabbitMQ、REST 或 gRPC 契约 | 任务事件、短时推理调用、用户上下文透传、结果回传 |
 
 选择理由：
 
-- Spring AI Alibaba Graph 与本项目使用的 Spring Boot / Spring AI / DashScope 技术栈原生一致。
-- Supervisor / Routing / Parallel / Loop 正好覆盖多 Agent 调研场景。
-- 任务状态机相对简单，首期不引入 Spring StateMachine、Camunda、Flowable 或 Temporal，避免增加学习与运维成本。
-- 若后续需要可视化流程画布、持久化工作流或人工审批节点，再评估 Camunda / Flowable / Temporal。
+- LangGraph 在 Python AI 生态中更成熟，天然适配 LangChain 工具调用、结构化输出和模型生态。
+- Supervisor / Routing / Parallel / Loop / Human-in-the-loop 覆盖多 Agent 调研场景。
+- 单 Agent 与编排节点统一在 Python 侧实现，避免 Java Spring AI 与 Python LangGraph 双栈并存导致模型调用、Token 统计、Prompt 管理和工具协议不一致。
+- Java 侧继续承担网关、鉴权、任务状态、数据持久化和工具服务，不整体迁移到 Python。
+- 任务状态机相对简单，首期不引入 Camunda、Flowable、Temporal 或 Spring StateMachine，避免增加学习与运维成本。
 
-一句话：**Agent 怎么协作交给 Spring AI Alibaba Graph；任务怎么推进交给 Orchestrator + RabbitMQ。**
+一句话：**Agent 怎么协作交给 Python LangGraph；任务怎么推进交给 Java Orchestrator + RabbitMQ。**
+
+#### 8.3.1 Java 与 Python 衔接约定
+
+- 长流程任务通过 RabbitMQ 传递事件，Java Orchestrator 发送任务事件，Python Agent Worker 回传节点完成、报告生成和校验结果
+- 短时推理可通过 REST 或 gRPC 调用 Python Agent 服务，长耗时流程不使用同步 HTTP 长连接
+- Python Agent Worker 不直接写业务库，计划、报告、证据和节点记录统一通过 Java data-service 或 Orchestrator 写入
+- `research_task.status` 由 Java Orchestrator 维护，LangGraph State 只表达 Agent 内部图状态
+- 所有跨语言请求必须透传 `taskId`、`topicId`、`userId`、`traceId` 和 `requestId`
+- 请求与响应使用 JSON Schema、OpenAPI 或 Protobuf 作为契约，Python 侧可使用 Pydantic 做模型校验
 
 ## 9. RAG 与工具设计
 
@@ -536,18 +549,20 @@ PDF/网页文本
 | 网关 | Spring Cloud Gateway | 随 Spring Cloud `2025.0.0` | 已确定 |
 | 后端基础 | Spring Boot | `3.5.6` | 已确定 |
 | 构建 | Maven 多模块 | 父 POM + 子模块 | 已确定 |
-| 语言 | Java | JDK 17+ | 已确定 |
+| 语言 | Java + Python | Java 负责平台服务，Python 负责 Agent Worker | 已确定 |
+| Java 版本 | JDK | 当前工程基线以父 POM 为准 | 已确定 |
+| Python 版本 | Python | Agent Worker 运行环境，版本在 `pyproject.toml` 或 `requirements.txt` 锁定 | 已确定 |
 | 样板代码 | Lombok | 由 Spring Boot BOM 管理 | 已确定 |
-| 参数校验 | Spring Boot Validation | 请求 DTO 校验 | 已确定 |
-| 接口文档 | SpringDoc OpenAPI | `springdoc-openapi-starter-webmvc-ui:2.10.1` | 已确定 |
-| 可观测基础 | Spring Boot Actuator | 健康检查与指标 | 已确定 |
-| AI 基础 | Spring AI | `1.1.2` | 已确定 |
-| Agent 编排框架 | Spring AI Alibaba Agent Framework | `1.1.2.0`，Graph + Supervisor / Routing | 已确定 |
-| 任务级编排 | Orchestrator 轻量状态机 + RabbitMQ | 状态推进与事件驱动 | 已确定 |
-| 模型接入 | Spring AI Alibaba DashScope Starter | Extensions `1.1.2.1` | 已确定 |
+| 参数校验 | Spring Boot Validation / Pydantic | Java DTO 与 Python 模型分别校验 | 已确定 |
+| 接口文档 | SpringDoc OpenAPI / OpenAPI Schema | Java 服务使用 SpringDoc，跨语言契约使用 OpenAPI | 已确定 |
+| 可观测基础 | Spring Boot Actuator + 结构化日志 | Java 平台服务与 Python Agent 统一 traceId | 已确定 |
+| AI 基础 | LangChain | Python Agent 侧模型调用、工具调用与结构化输出 | 已确定 |
+| Agent 编排框架 | LangGraph | Python 侧图编排、条件边、并行分支、循环补检 | 已确定 |
+| 任务级编排 | Java Orchestrator 轻量状态机 + RabbitMQ | 状态推进与事件驱动 | 已确定 |
+| 模型接入 | LangChain DashScope / OpenAI 兼容接口 | Python Agent 统一接入 DashScope | 已确定 |
 | 模型服务 | 阿里云百炼 DashScope | 唯一确定的大模型供应商 | 已确定 |
 | 文档解析 | Apache PDFBox | 本地兜底 PDF 解析 | 已确定 |
-| MCP 接入 | Spring AI Alibaba MCP Starter | 统一接入各类外部 MCP 工具 | 建议 |
+| MCP 接入 | LangChain MCP / MCP SDK | Python Agent 侧统一接入外部 MCP 工具，Java tool-service 可提供适配接口 | 建议 |
 | 微服务 | Spring Cloud | `2025.0.0` | 已确定 |
 | 微服务治理 | Spring Cloud Alibaba | `2025.0.0.0` | 已确定 |
 | 注册发现 | Nacos Discovery | 服务注册与发现 | 已确定 |
@@ -570,22 +585,26 @@ PDF/网页文本
 
 - Spring Boot `3.5.6` 与 Spring Cloud `2025.0.x` 匹配。
 - Spring Cloud Alibaba `2025.0.0.0` 适配 Spring Boot `3.5.x` 与 Spring Cloud `2025.0.x`。
-- Spring AI Alibaba `1.1.2.0` 对齐 Spring AI `1.1.2`，支持 Agent Skills 与多 Agent 模式。
-- 官方更高补丁 `1.1.2.2` 对齐 Boot `3.5.8`；因本项目指定 Boot `3.5.6`，基线采用 `1.1.2.0`。
-- SpringDoc OpenAPI v2 面向 Spring Boot 3.x，基线使用 `2.10.1`。
+- Python Agent Worker 独立管理依赖版本，不继承 Java Maven BOM。
+- LangGraph 与 LangChain 版本在 Python 依赖文件中锁定，避免 Agent 行为随依赖漂移。
+- Java 与 Python 之间通过 OpenAPI、JSON Schema 或 Protobuf 维护跨语言契约。
+- SpringDoc OpenAPI v2 面向 Spring Boot 3.x，Java 服务基线使用 `2.10.1`。
 
 ### 10.3 技术选型理由
 
-- **Spring AI Alibaba**：与 Spring Boot 生态一致，原生支持 DashScope、Graph、多 Agent 模式。
+- **LangGraph**：Python 生态中多 Agent 编排更成熟，适合表达节点、条件边、循环和 Human-in-the-loop。
+- **LangChain**：提供模型调用、工具调用、结构化输出等成熟抽象，适合实现单 Agent 节点。
+- **Java 平台服务**：网关、任务状态、数据持久化、用户隔离与导出能力更适合留在 Java 生态。
+- **混合架构**：Agent 层用 Python，平台层用 Java，避免全量语言迁移带来的高风险和高成本。
 - **Spring Cloud Alibaba**：Nacos + Sentinel 覆盖注册、配置、限流熔断。
 - **RabbitMQ**：比 Redis Stream 更适合可靠异步任务、死信队列与延迟消息。
 - **PostgreSQL + PGVector**：业务数据与向量数据同库，降低运维复杂度。
 - **MinIO**：自托管对象存储，适合云服务器部署。
-- **SpringDoc OpenAPI**：Controller 注解生成接口文档，便于调试与前后端协作。
+- **SpringDoc OpenAPI**：Java Controller 注解生成接口文档，便于调试与前后端协作。
 
 ## 11. 模块与代码结构
 
-### 11.1 后端 Maven 模块（建议）
+### 11.1 后端服务结构（建议）
 
 ```text
 deep-research-backend/
@@ -593,30 +612,48 @@ deep-research-backend/
 ├── common/
 ├── gateway/
 ├── orchestrator/
-├── agent-worker/
 ├── tool-service/
 ├── data-service/
-└── export-service/
+├── export-service/
+└── agent-worker-py/
+    ├── pyproject.toml
+    ├── requirements.txt
+    ├── src/
+    │   ├── agents/        单 Agent 节点
+    │   ├── graphs/        LangGraph 图定义
+    │   ├── tools/         Python 侧工具适配
+    │   ├── schemas/       Pydantic 契约模型
+    │   ├── messaging/     RabbitMQ 事件处理
+    │   └── main.py        Python Agent 服务入口
+    └── tests/
 ```
 
-所有模块继承父 POM，统一依赖版本、编码、Java 版本与构建插件。
+Java 模块继承父 POM，统一依赖版本、编码、Java 版本与构建插件。  
+`agent-worker-py` 作为独立 Python 服务管理依赖、测试与部署，不纳入 Maven 子模块。
 
 ### 11.2 包结构约定
 
 ```text
-com.deepresearch.<module>
+com.scholarreviewagent.<module>
 ├── config/        配置类
 ├── controller/    REST 接口
 ├── service/       业务逻辑
-├── agent/         Agent 定义与编排（agent-worker）
 ├── tool/          外部工具封装（tool-service）
-├── client/        Feign 客户端
+├── client/        Feign 客户端或跨语言 HTTP 客户端
 ├── domain/        领域实体
 ├── dto/           请求/响应对象
-├── repository/    数据访问
+├── mapper/        MyBatis-Plus Mapper
 ├── messaging/     RabbitMQ 生产者与消费者
 ├── exception/     异常处理
 └── util/          工具类
+
+agent-worker-py/src
+├── agents/        单 Agent 节点实现
+├── graphs/        LangGraph 图编排
+├── tools/         工具调用适配
+├── schemas/       Pydantic 请求与响应模型
+├── messaging/     RabbitMQ 事件处理
+└── main.py        Python 服务入口
 ```
 
 ### 11.3 前端模块（建议）
@@ -815,14 +852,14 @@ web/
 
 #### 12.2.9 `agent_node_record`
 
-**表作用**：记录每个任务中各 Agent 节点的执行情况，用于过程追踪、失败排查、重试统计和 Token 成本核算。Agent 是 `agent-worker` 内的组件，不作为独立微服务拆分。
+**表作用**：记录每个任务中各 Agent 节点的执行情况，用于过程追踪、失败排查、重试统计和 Token 成本核算。Agent 是 Python `agent-worker` 内的 LangGraph 节点，不作为独立微服务拆分。
 
 | 字段 | 类型 | 约束 | 含义 |
 | --- | --- | --- | --- |
 | `id` | `BIGSERIAL` | `PRIMARY KEY` | 节点记录唯一 ID。 |
 | `task_id` | `BIGINT` | `NOT NULL`、`REFERENCES research_task(id)` | 所属任务 ID。 |
 | `agent_type` | `VARCHAR(64)` | `NOT NULL` | Agent 类型，例如 `PLANNING`、`RETRIEVAL`、`EVALUATION`、`READING`、`FUSION`、`WRITING`、`VALIDATION`。 |
-| `node_name` | `VARCHAR(128)` | 可空 | Spring AI Alibaba Graph 中的节点名称。 |
+| `node_name` | `VARCHAR(128)` | 可空 | Python LangGraph 中的节点名称。 |
 | `status` | `VARCHAR(20)` | `NOT NULL`、`DEFAULT 'RUNNING'`、`CHECK (status IN ('RUNNING','RETRYING','SUCCESS','FAILED','SKIPPED'))` | 节点执行状态。 |
 | `input_summary` | `TEXT` | 可空 | 输入摘要。不保存完整大模型上下文。 |
 | `output_summary` | `TEXT` | 可空 | 输出摘要。不保存完整模型输出。 |
@@ -1202,7 +1239,7 @@ web/
 | M0 基座 | 工程与基础设施可运行 | Maven 多模块、网关、Nacos、Sentinel、RabbitMQ、基础配置 |
 | M1 用户与数据 | 多用户与资料可落库 | JWT、用户隔离、数据服务、表结构、凭据加密 |
 | M2 检索与 RAG | 资料可召回、可精读 | 权威库/免费源、网页搜索、MCP 工具网关、PDF 解析、分块、向量化 |
-| M3 多 Agent 主线 | 端到端产出报告 | Spring AI Alibaba Graph 编排、状态机、证据模型、报告生成与校验 |
+| M3 多 Agent 主线 | 端到端产出报告 | Python LangGraph 编排、Java 任务状态机、跨语言契约、证据模型、报告生成与校验 |
 | M4 导出与体验 | 可演示、可交付 | 前端页面、按用户指定格式导出（默认 PDF）、MinIO、接口文档、日志看板 |
 | M5 生产化 | 云服务器稳定运行 | Docker Compose、监控告警、备份、限流、审计 |
 | M6 进阶 | 提升质量与智能度 | 迭代补检、流程模板、投票裁决、可视化流程 |
@@ -1230,7 +1267,8 @@ web/
 | Multi-Agent | 多个 Agent 按编排规则协同完成复杂任务 |
 | Supervisor | 负责统筹调度子 Agent 的控制者角色 |
 | Routing | 根据任务类型选择不同执行分支的模式 |
-| Graph | Spring AI Alibaba 中用于编排节点与边的流程模型 |
+| LangGraph | Python 中用于编排节点、边、条件分支与循环状态图的框架 |
+| LangChain | Python 生态中用于模型调用、工具调用和结构化输出的框架 |
 | RAG | Retrieval-Augmented Generation，检索增强生成 |
 | Chunk | 文档分块后的文本片段 |
 | Embedding | 文本的向量表示 |
@@ -1245,9 +1283,9 @@ web/
 
 ## 22. 架构决策记录
 
-### ADR-001：按能力边界拆微服务，而非按 Agent 数量拆服务
+### ADR-001：按能力边界拆服务，而非按 Agent 数量拆服务
 
-- 决策：Agent 协作放在 `agent-worker` 内，用 Spring AI Alibaba 编排；工具、导出与数据独立成服务。
+- 决策：Agent 协作放在 Python `agent-worker` 内，用 LangGraph 编排；Java 侧工具、导出与数据继续独立成服务。
 - 理由：避免服务数量爆炸，降低跨服务调用延迟，同时保留扩容与故障隔离边界。
 
 ### ADR-002：业务库与向量库统一使用 PostgreSQL + PGVector
@@ -1265,10 +1303,10 @@ web/
 - 决策：支持知网/万方等平台 API，但 Key 必须由用户提供并加密存储。
 - 理由：权威文献主要沉淀在这些平台；项目不内置账号、不绕过付费墙，降低合规风险。
 
-### ADR-005：Spring Boot 3.5.6 下的 AI 版本基线
+### ADR-005：Java 平台版本与 Python Agent 依赖独立管理
 
-- 决策：使用 Spring AI `1.1.2` + Spring AI Alibaba `1.1.2.0`。
-- 理由：对齐用户指定的 Boot `3.5.6`；更高 SAA 补丁对齐 Boot `3.5.8`，升级需回归验证。
+- 决策：Java 平台继续使用 Spring Boot `3.5.6`；Python Agent Worker 独立管理 Python、LangGraph 与 LangChain 版本。
+- 理由：Java 平台服务与 Agent 推理服务职责不同，独立依赖管理可避免 Java BOM 与 Python AI 生态互相约束。
 
 ### ADR-006：使用 RabbitMQ 承载异步任务
 
@@ -1285,10 +1323,15 @@ web/
 - 决策：生产先采用单台云服务器 + Docker Compose，后续再评估 Kubernetes。
 - 理由：降低初期运维复杂度，快速验证业务价值。
 
-### ADR-009：Agent 编排使用 Spring AI Alibaba Graph，任务编排使用轻量状态机 + RabbitMQ
+### ADR-009：Agent 编排使用 Python LangGraph，任务编排使用轻量状态机 + RabbitMQ
 
-- 决策：Agent 协作使用 Spring AI Alibaba Agent Framework `1.1.2.0` 的 Graph / Supervisor / Routing；任务状态流转由 Orchestrator 轻量状态机与 RabbitMQ 事件驱动完成。
-- 理由：与现有 Spring AI / DashScope 技术栈一致，覆盖多 Agent 场景，同时避免引入 Camunda、Flowable、Temporal 或 Spring StateMachine 带来的额外复杂度。
+- 决策：Agent 协作使用 Python LangGraph，单 Agent 使用 LangChain / LangGraph 节点实现；任务状态流转由 Java Orchestrator 轻量状态机与 RabbitMQ 事件驱动完成。
+- 理由：LangGraph 在 Python AI 生态中更成熟，统一 Agent、工具和结构化输出链路；Java 侧继续承担平台稳定性，同时避免引入 Camunda、Flowable、Temporal 或 Spring StateMachine 带来的额外复杂度。
+
+### ADR-010：Agent Worker 使用 Python，其他平台服务保持 Java
+
+- 决策：只将 `agent-worker` 改为 Python 服务，Gateway、Orchestrator、Data Service、Tool Service 和 Export Service 保持 Java。
+- 理由：Python 适合 Agent 推理与 LangGraph 编排，Java 适合网关、鉴权、事务、数据一致性、服务治理和文件导出，避免全量语言迁移带来的高风险与高成本。
 
 ## 23. 待确认问题与项目决策
 
@@ -1302,7 +1345,8 @@ web/
 | 网页搜索 | 免费 Search API / 自建元搜索 | 见下方推荐 |
 | 外部工具 | 通过 MCP 协议统一接入，不限于 PDF | 已写入 ADR-007 |
 | 导出格式 | 用户指定格式，未指定默认 PDF | 已写入第 5、10、12 章与 `API.md` |
-| Agent 编排框架 | Spring AI Alibaba Graph / Supervisor / Routing | 已写入第 8.3 节与 ADR-009 |
+| Agent 编排框架 | Python LangGraph + LangChain | 已写入第 8.3 节与 ADR-009 |
+| 其他服务是否迁移 Python | 否，仅 Agent Worker 使用 Python | 已写入 ADR-010 |
 | OCR / MCP 概念 | 需要先解释 | 已写入第 25 章 |
 | 消息队列 | 引入 RabbitMQ | 已写入 ADR-006 |
 
@@ -1391,10 +1435,10 @@ web/
 | 1 | 与知网/万方检索的差异 | 本项目是调研助理，不是数据库检索；数据库只是数据源之一 |
 | 2 | 是否类似 RAG | 包含 RAG 作为精读模块，但项目不等于 RAG |
 | 3 | 是否支持用户 Key 与多格式导出 | 支持，已写入第 1.4、5.3、10、12 章 |
-| 4 | 每个 Agent 是否拆成微服务 | 当前不拆，Agent 作为 `agent-worker` 内组件 |
+| 4 | 每个 Agent 是否拆成微服务 | 当前不拆，Agent 作为 Python `agent-worker` 内的 LangGraph 节点 |
 | 5 | 状态机每个状态含义 | 已在第 6.1 节逐项说明 |
 | 6 | 职责拆分与 Agent 拆分区别 | 采用职责拆分，Agent 拆分作为未来可选项 |
-| 7 | 编排模式细节 | 已在第 8.2 节系统解释 Sequential/Parallel/Routing/Supervisor/Loop |
+| 7 | 编排模式细节 | 已在第 8.2 节系统解释 Sequential/Parallel/Routing/Supervisor/Loop，并由 LangGraph 实现 |
 | 8 | 工具清单是否补充 | 已补充权威库、免费源、SearXNG、MCP、导出工具 |
 | 9 | 证据模型是什么 | 已在第 9.5 节解释：结论到原文片段的可追溯绑定 |
 | 10 | 微服务组件如何学习 | 已在第 25 章给出学习地图 |
@@ -1404,4 +1448,6 @@ web/
 | 14 | 待确认问题决策 | 已在第 23 章记录用户决策与推荐方案 |
 | 15 | MCP 是否只用于 PDF | 否，MCP 作为通用工具网关，可接入 PDF、搜索、数据库等 |
 | 16 | 导出是否一次生成多个格式 | 否，支持多格式但由用户指定一个格式，未指定默认 PDF |
-| 17 | 编排使用什么框架 | Agent 编排用 Spring AI Alibaba Graph；任务编排用轻量状态机 + RabbitMQ |
+| 17 | 编排使用什么框架 | Agent 编排用 Python LangGraph + LangChain；任务编排用 Java 轻量状态机 + RabbitMQ |
+| 18 | 是否所有微服务都改为 Python | 否，只将 Agent Worker 改为 Python，Java 平台服务保持不变 |
+| 19 | Java 与 Python 如何衔接 | 通过 RabbitMQ、REST 或 gRPC 契约交互，业务数据写入统一收敛到 Java data-service |
