@@ -3,7 +3,7 @@ package com.scholarreviewagent.common.constant;
 /**
  * 微服务名称枚举
  *
- * <p>统一维护 Nacos 注册发现、Feign 调用和网关路由使用的服务名，避免字符串散落。</p>
+ * <p>统一维护 Nacos 注册发现、Feign 调用和网关路由使用的服务名，避免字符串散落</p>
  */
 public enum ServiceName {
 
@@ -25,7 +25,7 @@ public enum ServiceName {
     // 导出服务名，负责按用户指定格式生成报告文件
     EXPORT_SERVICE("ScholarReviewAgent-export-service");
 
-    /** 服务名称。 */
+    /** 服务名称 */
     private final String serviceName;
 
     /**

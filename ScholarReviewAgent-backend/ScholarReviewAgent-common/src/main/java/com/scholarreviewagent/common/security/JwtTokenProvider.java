@@ -16,7 +16,7 @@ import java.util.UUID;
 /**
  * JWT Token 提供者
  *
- * <p>负责创建访问 Token 和解析 Token 中的 Claim，不依赖具体业务服务。</p>
+ * <p>负责创建访问 Token 和解析 Token 中的 Claim，不依赖具体业务服务</p>
  */
 public class JwtTokenProvider {
 
@@ -32,10 +32,10 @@ public class JwtTokenProvider {
     // 最小密钥字节数，HS256 要求密钥至少 32 字节
     private static final int MIN_SECRET_BYTES = 32;
 
-    /** 签名密钥。 */
+    /** 签名密钥 */
     private final Key signingKey;
 
-    /** Token 有效期，单位秒。 */
+    /** Token 有效期，单位秒 */
     private final long expirationSeconds;
 
     /**

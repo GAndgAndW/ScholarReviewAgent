@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * Gateway JWT 配置属性
  *
- * <p>对应配置项 security.jwt</p>
+ * <p>对应配置项 security jwt</p>
  */
 @Data
 @ConfigurationProperties(prefix = "security.jwt")

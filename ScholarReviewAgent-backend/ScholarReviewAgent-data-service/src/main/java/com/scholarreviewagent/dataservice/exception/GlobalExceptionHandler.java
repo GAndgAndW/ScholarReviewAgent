@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 /**
  * 数据服务全局异常处理器
  *
- * <p>将业务异常、参数校验异常和未知异常统一转换为 Result 响应。</p>
+ * <p>将业务异常、参数校验异常和未知异常统一转换为 Result 响应</p>
  */
 @Slf4j
 @RestControllerAdvice

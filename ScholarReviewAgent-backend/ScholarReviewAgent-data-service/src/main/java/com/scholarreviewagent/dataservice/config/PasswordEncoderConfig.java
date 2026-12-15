@@ -8,7 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 /**
  * 密码编码器配置类
  *
- * <p>提供 BCrypt 密码编码器，用于密码哈希校验。</p>
+ * <p>提供 BCrypt 密码编码器，用于密码哈希校验</p>
  */
 @Configuration
 public class PasswordEncoderConfig {

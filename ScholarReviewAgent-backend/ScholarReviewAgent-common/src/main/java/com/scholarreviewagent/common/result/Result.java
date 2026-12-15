@@ -7,7 +7,7 @@ import java.io.Serializable;
 /**
  * 全局统一响应结果
  *
- * <p>所有 Controller 返回的业务数据都通过该对象包装，保证成功与失败响应结构一致。</p>
+ * <p>所有 Controller 返回的业务数据都通过该对象包装，保证成功与失败响应结构一致</p>
  *
  * @param <T> 响应数据类型
  */
@@ -23,13 +23,13 @@ public class Result<T> implements Serializable {
     // 成功响应默认提示信息
     public static final String SUCCESS_MESSAGE = "ok";
 
-    /** 业务响应码，字符串类型，"0" 表示成功，非 "0" 表示失败。 */
+    /** 业务响应码，字符串类型，"0" 表示成功，非 "0" 表示失败 */
     private String code;
 
-    /** 响应提示信息。 */
+    /** 响应提示信息 */
     private String message;
 
-    /** 响应业务数据，失败时通常为 null。 */
+    /** 响应业务数据，失败时通常为 null */
     private T data;
 
     /**

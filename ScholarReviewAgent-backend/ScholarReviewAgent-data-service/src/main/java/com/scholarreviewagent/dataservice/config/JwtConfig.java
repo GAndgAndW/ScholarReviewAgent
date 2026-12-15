@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * JWT Bean 配置类
  *
- * <p>负责根据配置属性构建公共 JWT Token 提供者。</p>
+ * <p>负责根据配置属性构建公共 JWT Token 提供者</p>
  */
 @Configuration
 public class JwtConfig {
