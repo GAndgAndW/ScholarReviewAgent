@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 /**
  * 用户账号实体
  *
@@ -45,4 +47,8 @@ public class UserAccount {
     /** 用户状态 */
     @TableField("status")
     private String status;
+
+    /** 用户更新时间 */
+    @TableField("updated_at")
+    private LocalDateTime updatedAt;
 }
