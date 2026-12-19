@@ -4,9 +4,11 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.apache.ibatis.type.OffsetDateTimeTypeHandler;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 /**
  * 用户账号实体
@@ -48,7 +50,13 @@ public class UserAccount {
     @TableField("status")
     private String status;
 
-    /** 用户更新时间 */
-    @TableField("updated_at")
-    private LocalDateTime updatedAt;
+    /** 记录创建时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSSSSS xxx", timezone = "UTC")
+    @TableField(value = "created_at", typeHandler = OffsetDateTimeTypeHandler.class)
+    private OffsetDateTime createdAt;
+
+    /** 记录最后更新时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSSSSS xxx", timezone = "UTC")
+    @TableField(value = "updated_at", typeHandler = OffsetDateTimeTypeHandler.class)
+    private OffsetDateTime updatedAt;
 }

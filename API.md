@@ -1,8 +1,8 @@
 ﻿# DeepResearch Agents 接口文档
 
 > 项目标识：deep-research-agents
-> 版本：v1.2.0
-> 更新日期：2026-12-15
+> 版本：v1.3.0
+> 更新日期：2026-12-18
 > 说明：维护 REST API、接口约定、请求/响应契约与调试方式。
 
 ## 1. 接口文档依赖
@@ -492,6 +492,119 @@ PUT /deep/research/users/me/profile
   "data": null
 }
 ```
+
+---
+
+### 3.5 修改账户名与密码
+
+```text
+PUT /deep/research/users/me/account
+```
+
+该接口用于修改当前用户的登录账户名和登录密码，属于登录凭据变更接口，与 3.4 更新用户资料不同
+
+约束：
+
+- 必须携带有效 JWT
+- 必须提供当前密码用于二次确认
+- 新账户名与新密码至少修改一项
+- 新账户名全局唯一
+- 新密码不得与原密码相同
+- `confirmPassword` 仅用于前端二次确认，不提交到后端
+- 成功后当前 Token 立即失效，用户需要使用新账户名和新密码重新登录
+- 任何情况下都不返回密码或密码哈希
+
+#### 请求示例
+
+```json
+{
+  "headers": {
+    "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
+  },
+  "body": {
+    "currentPassword": "old-password",
+    "newUsername": "new_researcher",
+    "newPassword": "new-password-123"
+  }
+}
+```
+
+#### 请求字段说明
+
+| 字段 | 含义 | 类型 | 是否必填 | 示例 |
+| --- | --- | --- | --- | --- |
+| `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
+| `body.currentPassword` | 当前登录密码 | string | 是 | `"old-password"` |
+| `body.newUsername` | 新登录账户名 | string | 否 | `"new_researcher"` |
+| `body.newPassword` | 新登录密码 | string | 否 | `"new-password-123"` |
+
+字段校验规则：
+
+| 字段 | 规则 |
+| --- | --- |
+| `currentPassword` | 不能为空，必须与当前密码哈希匹配 |
+| `newUsername` | 长度 3 到 64，允许字母、数字、下划线、点、连字符，全局唯一 |
+| `newPassword` | 长度 8 到 64，必须包含字母和数字 |
+| `newUsername` / `newPassword` | 至少提供一个 |
+
+前端需要在提交前自行完成确认密码校验，但 `confirmPassword` 不属于本接口请求字段，后端不接收该参数
+
+#### 成功响应示例
+
+```json
+{
+  "code": "0",
+  "message": "ok",
+  "data": {
+    "id": 1001,
+    "username": "new_researcher",
+    "displayName": "研究员",
+    "email": "researcher@example.com",
+    "role": "USER",
+    "status": "ACTIVE"
+  }
+}
+```
+
+#### 成功响应字段说明
+
+| 字段路径 | 含义 | 类型 | 示例 |
+| --- | --- | --- | --- |
+| `data.id` | 用户 ID | number | `1001` |
+| `data.username` | 更新后的登录账户名 | string | `"new_researcher"` |
+| `data.displayName` | 显示名称 | string | `"研究员"` |
+| `data.email` | 邮箱 | string | `"researcher@example.com"` |
+| `data.role` | 用户角色 | string | `"USER"` |
+| `data.status` | 用户状态 | string | `"ACTIVE"` |
+
+#### 失败响应示例
+
+```json
+{
+  "code": "40101",
+  "message": "当前密码错误",
+  "data": null
+}
+```
+
+#### 失败响应字段说明
+
+| 字段路径 | 含义 | 类型 | 示例 |
+| --- | --- | --- | --- |
+| `code` | 业务错误码 | string | `"40101"` |
+| `message` | 错误说明 | string | `"当前密码错误"` |
+| `data` | 失败时固定为 `null` | null | `null` |
+
+#### 失败场景
+
+| 场景 | code | message |
+| --- | --- | --- |
+| Token 无效或已过期 | `"40101"` | Token 无效或已过期 |
+| 当前密码错误 | `"40101"` | 当前密码错误 |
+| 账号被禁用 | `"40301"` | 账号已被禁用 |
+| 参数校验失败 | `"40001"` | 参数校验失败 |
+| 新账户名已被占用 | `"40901"` | 新账户名已被占用 |
+| 服务异常 | `"50001"` | 服务内部错误 |
 
 ---
 

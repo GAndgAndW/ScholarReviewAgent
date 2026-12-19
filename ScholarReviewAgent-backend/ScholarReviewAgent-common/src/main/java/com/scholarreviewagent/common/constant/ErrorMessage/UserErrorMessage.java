@@ -14,7 +14,19 @@ public enum UserErrorMessage {
     USER_CONTEXT_INVALID("用户身份上下文无效"),
 
     // 用户不存在
-    USER_NOT_FOUND("用户不存在");
+    USER_NOT_FOUND("用户不存在"),
+
+    // 当前密码错误
+    CURRENT_PASSWORD_INCORRECT("当前密码错误"),
+
+    // 新账户名已被占用
+    NEW_USERNAME_EXISTS("新账户名已被占用"),
+
+    // 新密码与原密码相同
+    NEW_PASSWORD_SAME_AS_OLD("新密码不得与原密码相同"),
+
+    // 未提交任何凭据修改
+    NO_CREDENTIAL_TO_UPDATE("至少需要修改账户名或新密码");
 
     /** 错误信息 */
     private final String errorMessage;

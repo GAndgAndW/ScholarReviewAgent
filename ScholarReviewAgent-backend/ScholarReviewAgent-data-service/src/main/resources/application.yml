@@ -48,6 +48,8 @@ spring:
     hikari:
       # 数据库不可用时允许应用继续启动，便于本地验证服务骨架
       initialization-fail-timeout: -1
+      # 固定 PostgreSQL 会话时区为 UTC，保证 TIMESTAMPTZ 查询展示偏移量一致
+      connection-init-sql: SET TIME ZONE 'UTC'
 
   flyway:
     enabled: true
