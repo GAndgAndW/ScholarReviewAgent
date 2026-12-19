@@ -3,6 +3,7 @@ package com.scholarreviewagent.dataservice.service.impl;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.scholarreviewagent.common.annotation.BusinessMethod;
 import com.scholarreviewagent.common.constant.AuthConstant;
 import com.scholarreviewagent.common.constant.ErrorMessage.AuthErrorMessage;
 import com.scholarreviewagent.common.exception.BizException;
@@ -55,6 +56,7 @@ public class AuthServiceImpl implements AuthService {
      * @param requestDto 登录请求 DTO
      * @return 登录响应 VO
      */
+    @BusinessMethod
     @Override
     public LoginResponseVo login(LoginRequestDto requestDto) {
         LambdaQueryWrapper<UserAccount> queryWrapper = Wrappers.lambdaQuery(UserAccount.class);
@@ -71,11 +73,11 @@ public class AuthServiceImpl implements AuthService {
                     AuthErrorMessage.ACCOUNT_DISABLED);
         }
 
-/*        if (user.getPasswordHash() == null
+        if (user.getPasswordHash() == null
                 || !passwordEncoder.matches(requestDto.getPassword(), user.getPasswordHash())) {
             throw buildAuthException(AuthErrorCode.INVALID_USERNAME_OR_PASSWORD.getCode(),
                     AuthErrorMessage.INVALID_USERNAME_OR_PASSWORD);
-        }*/
+        }
 
         String accessToken = jwtTokenProvider.createAccessToken(
                 user.getId(),
@@ -107,6 +109,7 @@ public class AuthServiceImpl implements AuthService {
      * @param authorization Authorization 请求头
      * @return 登出响应 VO
      */
+    @BusinessMethod
     @Override
     public LogoutResponseVo logout(String authorization) {
         String token = resolveToken(authorization);
