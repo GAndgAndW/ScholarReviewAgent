@@ -2,11 +2,14 @@ package com.scholarreviewagent.dataservice.controller;
 
 import com.scholarreviewagent.common.result.Result;
 import com.scholarreviewagent.dataservice.dto.auth.LoginRequestDto;
+import com.scholarreviewagent.dataservice.dto.auth.RegisterRequestDto;
 import com.scholarreviewagent.dataservice.service.AuthService;
 import com.scholarreviewagent.dataservice.vo.auth.LoginResponseVo;
 import com.scholarreviewagent.dataservice.vo.auth.LogoutResponseVo;
+import com.scholarreviewagent.dataservice.vo.user.UserInfoVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,15 +20,13 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 /**
  * 认证接口控制器
  *
- * <p>实现用户登录与用户登出接口，对应外部路径 /deep/research/auth/**</p>
+ * <p>实现用户注册、登录与登出接口，对应外部路径 /deep/research/auth/**</p>
  */
 @Slf4j
-@Tag(name = "认证管理", description = "用户登录与登出")
+@Tag(name = "认证管理", description = "用户注册、登录与登出")
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
@@ -33,6 +34,18 @@ public class AuthController {
 
     /** 认证服务 */
     private final AuthService authService;
+
+    /**
+     * 用户注册
+     *
+     * @param requestDto 注册请求 DTO
+     * @return 用户基础信息包装结果
+     */
+    @Operation(summary = "用户注册", description = "创建用户账号，不签发 Token")
+    @PostMapping("/register")
+    public Result<UserInfoVo> register(@RequestBody @Valid RegisterRequestDto requestDto) {
+        return Result.ok(authService.register(requestDto));
+    }
 
     /**
      * 用户登录

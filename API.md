@@ -1,8 +1,8 @@
 ﻿# DeepResearch Agents 接口文档
 
 > 项目标识：deep-research-agents
-> 版本：v1.3.0
-> 更新日期：2026-12-18
+> 版本：v1.4.0
+> 更新日期：2026-12-19
 > 说明：维护 REST API、接口约定、请求/响应契约与调试方式。
 
 ## 1. 接口文档依赖
@@ -604,6 +604,112 @@ PUT /deep/research/users/me/account
 | 账号被禁用 | `"40301"` | 账号已被禁用 |
 | 参数校验失败 | `"40001"` | 参数校验失败 |
 | 新账户名已被占用 | `"40901"` | 新账户名已被占用 |
+| 服务异常 | `"50001"` | 服务内部错误 |
+
+---
+
+### 3.6 用户注册
+
+```text
+POST /deep/research/auth/register
+```
+
+该接口用于创建新用户账号，属于公开接口，不需要携带 JWT
+
+约束：
+
+- 注册成功后不返回 Token
+- 用户需要使用新账户名和密码调用 3.1 用户登录接口获取 Token
+- 账户名全局唯一
+- 密码必须由前端完成二次确认，接口不接收确认密码字段
+- 新用户默认角色为 `USER`
+- 新用户默认状态为 `ACTIVE`
+- 显示名称为空时使用账户名作为默认值
+- 邮箱为空时保存为 `null`
+
+#### 请求示例
+
+```json
+{
+  "body": {
+    "username": "new_user",
+    "password": "password-123",
+    "displayName": "New User",
+    "email": "new_user@example.com"
+  }
+}
+```
+
+#### 请求字段说明
+
+| 字段 | 含义 | 类型 | 是否必填 | 示例 |
+| --- | --- | --- | --- | --- |
+| `body.username` | 登录账户名 | string | 是 | `"new_user"` |
+| `body.password` | 登录密码 | string | 是 | `"password-123"` |
+| `body.displayName` | 用户显示名称 | string | 否 | `"New User"` |
+| `body.email` | 用户邮箱 | string | 否 | `"new_user@example.com"` |
+
+字段校验规则：
+
+| 字段 | 规则 |
+| --- | --- |
+| `username` | 长度 3 到 64，允许字母、数字、下划线、点、连字符，全局唯一 |
+| `password` | 长度 8 到 64，必须包含字母和数字 |
+| `displayName` | 长度不超过 128，为空时使用 `username` |
+| `email` | 邮箱格式，长度不超过 128，可为空 |
+
+#### 成功响应示例
+
+```json
+{
+  "code": "0",
+  "message": "ok",
+  "data": {
+    "id": 1002,
+    "username": "new_user",
+    "displayName": "New User",
+    "email": "new_user@example.com",
+    "role": "USER",
+    "status": "ACTIVE"
+  }
+}
+```
+
+#### 成功响应字段说明
+
+| 字段路径 | 含义 | 类型 | 示例 |
+| --- | --- | --- | --- |
+| `data.id` | 用户 ID | number | `1002` |
+| `data.username` | 登录账户名 | string | `"new_user"` |
+| `data.displayName` | 显示名称 | string | `"New User"` |
+| `data.email` | 邮箱 | string | `"new_user@example.com"` |
+| `data.role` | 用户角色 | string | `"USER"` |
+| `data.status` | 用户状态 | string | `"ACTIVE"` |
+
+#### 失败响应示例
+
+```json
+{
+  "code": "40901",
+  "message": "账户名已存在",
+  "data": null
+}
+```
+
+#### 失败响应字段说明
+
+| 字段路径 | 含义 | 类型 | 示例 |
+| --- | --- | --- | --- |
+| `code` | 业务错误码 | string | `"40901"` |
+| `message` | 错误说明 | string | `"账户名已存在"` |
+| `data` | 失败时固定为 `null` | null | `null` |
+
+#### 失败场景
+
+| 场景 | code | message |
+| --- | --- | --- |
+| 参数校验失败 | `"40001"` | 参数校验失败 |
+| 账户名已存在 | `"40901"` | 账户名已存在 |
 | 服务异常 | `"50001"` | 服务内部错误 |
 
 ---

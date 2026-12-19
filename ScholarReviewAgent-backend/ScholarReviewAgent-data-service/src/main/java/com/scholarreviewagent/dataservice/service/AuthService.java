@@ -1,15 +1,25 @@
 package com.scholarreviewagent.dataservice.service;
 
 import com.scholarreviewagent.dataservice.dto.auth.LoginRequestDto;
+import com.scholarreviewagent.dataservice.dto.auth.RegisterRequestDto;
 import com.scholarreviewagent.dataservice.vo.auth.LoginResponseVo;
 import com.scholarreviewagent.dataservice.vo.auth.LogoutResponseVo;
+import com.scholarreviewagent.dataservice.vo.user.UserInfoVo;
 
 /**
  * 认证服务接口
  *
- * <p>定义登录和登出业务能力，具体实现由 AuthServiceImpl 提供</p>
+ * <p>定义用户注册、登录和登出业务能力，具体实现由 AuthServiceImpl 提供</p>
  */
 public interface AuthService {
+
+    /**
+     * 用户注册
+     *
+     * @param requestDto 注册请求 DTO
+     * @return 用户基础信息 VO
+     */
+    UserInfoVo register(RegisterRequestDto requestDto);
 
     /**
      * 用户登录

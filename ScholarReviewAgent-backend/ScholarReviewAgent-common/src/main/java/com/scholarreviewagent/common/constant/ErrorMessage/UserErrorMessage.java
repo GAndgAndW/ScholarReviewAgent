@@ -26,7 +26,10 @@ public enum UserErrorMessage {
     NEW_PASSWORD_SAME_AS_OLD("新密码不得与原密码相同"),
 
     // 未提交任何凭据修改
-    NO_CREDENTIAL_TO_UPDATE("至少需要修改账户名或新密码");
+    NO_CREDENTIAL_TO_UPDATE("至少需要修改账户名或新密码"),
+
+    // 账户名已存在
+    USERNAME_ALREADY_EXISTS("账户名已存在");
 
     /** 错误信息 */
     private final String errorMessage;

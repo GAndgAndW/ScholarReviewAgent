@@ -41,6 +41,8 @@ public class JwtAuthWebFilter implements GlobalFilter, Ordered {
     private static final List<String> WHITE_LIST = List.of(
             // 用户登录接口
             "/deep/research/auth/login",
+            // 用户注册接口
+            "/deep/research/auth/register",
             // Swagger UI 根入口
             "/swagger-ui",
             // Swagger UI 根入口斜杠形式
