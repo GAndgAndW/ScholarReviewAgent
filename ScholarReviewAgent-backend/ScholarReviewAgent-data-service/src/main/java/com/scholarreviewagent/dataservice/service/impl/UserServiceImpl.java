@@ -1,7 +1,6 @@
 package com.scholarreviewagent.dataservice.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -11,6 +10,7 @@ import com.scholarreviewagent.common.constant.ErrorMessage.AuthErrorMessage;
 import com.scholarreviewagent.common.constant.ErrorMessage.UserErrorMessage;
 import com.scholarreviewagent.common.exception.BizException;
 import com.scholarreviewagent.common.exception.CommonErrorCode;
+import com.scholarreviewagent.common.id.IdPrefix;
 import com.scholarreviewagent.common.security.JwtTokenProvider;
 import com.scholarreviewagent.dataservice.domain.entity.UserAccount;
 import com.scholarreviewagent.dataservice.dto.user.UserAccountCredentialUpdateDto;
@@ -39,6 +39,9 @@ import java.time.ZoneOffset;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
+    // 业务 ID 长度
+    private static final int USER_ID_LENGTH = 23;
+
     /** 用户账号 Mapper */
     private final UserAccountMapper userAccountMapper;
 
@@ -60,7 +63,7 @@ public class UserServiceImpl implements UserService {
     @BusinessMethod
     @Override
     public UserInfoVo getCurrentUser(String userIdHeader) {
-        Long userId = parseUserId(userIdHeader);
+        String userId = parseUserId(userIdHeader);
         return BeanUtil.copyProperties(findUser(userId), UserInfoVo.class);
     }
 
@@ -74,7 +77,7 @@ public class UserServiceImpl implements UserService {
     @BusinessMethod
     @Override
     public UserInfoVo updateProfile(String userIdHeader, UserProfileUpdateDto requestDto) {
-        Long userId = parseUserId(userIdHeader);
+        String userId = parseUserId(userIdHeader);
         UserAccount user = findUser(userId);
 
         boolean changed = false;
@@ -110,7 +113,7 @@ public class UserServiceImpl implements UserService {
     public UserInfoVo updateAccountCredential(String userIdHeader,
                                               String authorization,
                                               UserAccountCredentialUpdateDto requestDto) {
-        Long userId = parseUserId(userIdHeader);
+        String userId = parseUserId(userIdHeader);
         Claims claims = parseAccessToken(authorization);
         UserAccount user = findUser(userId);
 
@@ -149,7 +152,7 @@ public class UserServiceImpl implements UserService {
      * @param userId 用户 ID
      * @return 用户账号实体
      */
-    private UserAccount findUser(Long userId) {
+    private UserAccount findUser(String userId) {
         UserAccount user = userAccountMapper.selectById(userId);
         if (user == null) {
             throw new BizException(CommonErrorCode.NOT_FOUND.getCode(), UserErrorMessage.USER_NOT_FOUND.getErrorMessage());
@@ -187,7 +190,7 @@ public class UserServiceImpl implements UserService {
      * @param newUsername 新账户名
      * @param userId      当前用户 ID
      */
-    private void ensureNewUsernameAvailable(String newUsername, Long userId) {
+    private void ensureNewUsernameAvailable(String newUsername, String userId) {
         LambdaQueryWrapper<UserAccount> queryWrapper = Wrappers.lambdaQuery(UserAccount.class);
         queryWrapper.eq(UserAccount::getUsername, newUsername);
         queryWrapper.ne(UserAccount::getId, userId);
@@ -258,11 +261,14 @@ public class UserServiceImpl implements UserService {
      * @param userIdHeader 网关注入的用户 ID Header
      * @return 用户 ID
      */
-    private Long parseUserId(String userIdHeader) {
-        if (StrUtil.isBlank(userIdHeader) || !NumberUtil.isLong(userIdHeader)) {
+    private String parseUserId(String userIdHeader) {
+        if (StrUtil.isBlank(userIdHeader)
+                || userIdHeader.length() != USER_ID_LENGTH
+                || !StrUtil.isNumeric(userIdHeader)
+                || !StrUtil.startWith(userIdHeader, IdPrefix.USER_ACCOUNT.getPrefix())) {
             throw new BizException(CommonErrorCode.UNAUTHORIZED.getCode(), UserErrorMessage.USER_CONTEXT_INVALID.getErrorMessage());
         }
-        return NumberUtil.parseLong(userIdHeader);
+        return userIdHeader;
     }
 
     /**

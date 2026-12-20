@@ -1,7 +1,7 @@
 ﻿# DeepResearch Agents 接口文档
 
 > 项目标识：deep-research-agents
-> 版本：v1.4.0
+> 版本：v1.5.0
 > 更新日期：2026-12-19
 > 说明：维护 REST API、接口约定、请求/响应契约与调试方式。
 
@@ -266,7 +266,7 @@ POST /deep/research/auth/login
     "tokenType": "Bearer",
     "expiresIn": 86400,
     "userInfo": {
-      "id": 1001,
+      "id": "1001",
       "username": "researcher",
       "displayName": "研究员",
       "email": "researcher@example.com",
@@ -285,7 +285,7 @@ POST /deep/research/auth/login
 | `data.tokenType` | Token 类型 | string | `"Bearer"` |
 | `data.expiresIn` | Token 有效期，单位秒 | number | `86400` |
 | `data.userInfo` | 当前登录用户基础信息 | object | - |
-| `data.userInfo.id` | 用户 ID | number | `1001` |
+| `data.userInfo.id` | 用户 ID | string | `1001` |
 | `data.userInfo.username` | 登录名 | string | `"researcher"` |
 | `data.userInfo.displayName` | 显示名称 | string | `"研究员"` |
 | `data.userInfo.email` | 邮箱 | string | `"researcher@example.com"` |
@@ -394,7 +394,7 @@ GET /deep/research/users/me
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 1001,
+    "id": "1001",
     "username": "researcher",
     "displayName": "研究员",
     "email": "researcher@example.com",
@@ -408,7 +408,7 @@ GET /deep/research/users/me
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 用户 ID | number | `1001` |
+| `data.id` | 用户 ID | string | `1001` |
 | `data.username` | 登录名 | string | `"researcher"` |
 | `data.displayName` | 显示名称 | string | `"研究员"` |
 | `data.email` | 邮箱 | string | `"researcher@example.com"` |
@@ -462,7 +462,7 @@ PUT /deep/research/users/me/profile
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 1001,
+    "id": "1001",
     "username": "researcher",
     "displayName": "高级研究员",
     "email": "senior@example.com",
@@ -476,7 +476,7 @@ PUT /deep/research/users/me/profile
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 用户 ID | number | `1001` |
+| `data.id` | 用户 ID | string | `1001` |
 | `data.username` | 登录名 | string | `"researcher"` |
 | `data.displayName` | 显示名称 | string | `"高级研究员"` |
 | `data.email` | 邮箱 | string | `"senior@example.com"` |
@@ -556,7 +556,7 @@ PUT /deep/research/users/me/account
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 1001,
+    "id": "1001",
     "username": "new_researcher",
     "displayName": "研究员",
     "email": "researcher@example.com",
@@ -570,7 +570,7 @@ PUT /deep/research/users/me/account
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 用户 ID | number | `1001` |
+| `data.id` | 用户 ID | string | `1001` |
 | `data.username` | 更新后的登录账户名 | string | `"new_researcher"` |
 | `data.displayName` | 显示名称 | string | `"研究员"` |
 | `data.email` | 邮箱 | string | `"researcher@example.com"` |
@@ -665,7 +665,7 @@ POST /deep/research/auth/register
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 1002,
+    "id": "1002",
     "username": "new_user",
     "displayName": "New User",
     "email": "new_user@example.com",
@@ -679,7 +679,7 @@ POST /deep/research/auth/register
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 用户 ID | number | `1002` |
+| `data.id` | 用户 ID | string | `1002` |
 | `data.username` | 登录账户名 | string | `"new_user"` |
 | `data.displayName` | 显示名称 | string | `"New User"` |
 | `data.email` | 邮箱 | string | `"new_user@example.com"` |
@@ -761,7 +761,7 @@ POST /deep/research/topics
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 1001,
+    "id": "1001",
     "name": "多 Agent 调研框架综述",
     "topic": "对比主流多 Agent 调研框架的架构与适用性",
     "timeRange": {
@@ -770,7 +770,7 @@ POST /deep/research/topics
     },
     "preferredSources": ["CNKI", "OPENALEX", "WEB_SEARCH", "LOCAL_PDF"],
     "excludeKeywords": ["论文代写", "商业推广"],
-    "ownerId": 1001,
+    "ownerId": "1001",
     "status": "NORMAL",
     "createdAt": "2026-12-08T10:00:00Z",
     "updatedAt": "2026-12-08T10:00:00Z"
@@ -782,14 +782,14 @@ POST /deep/research/topics
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 专题 ID | number | `1001` |
+| `data.id` | 专题 ID | string | `1001` |
 | `data.name` | 专题名称 | string | `"多 Agent 调研框架综述"` |
 | `data.topic` | 调研主题描述 | string | `"对比主流多 Agent..."` |
 | `data.timeRange.from` | 时间范围开始日期 | string | `"2022-01-01"` |
 | `data.timeRange.to` | 时间范围结束日期 | string | `"2026-12-05"` |
 | `data.preferredSources` | 偏好来源列表 | array[string] | `["CNKI"]` |
 | `data.excludeKeywords` | 排除关键词列表 | array[string] | `["商业推广"]` |
-| `data.ownerId` | 专题所有者用户 ID | number | `1001` |
+| `data.ownerId` | 专题所有者用户 ID | string | `1001` |
 | `data.status` | 专题状态 | string | `"NORMAL"` |
 | `data.createdAt` | 创建时间 | string | `"2026-12-08T10:00:00Z"` |
 | `data.updatedAt` | 更新时间 | string | `"2026-12-08T10:00:00Z"` |
@@ -853,7 +853,7 @@ GET /deep/research/topics
     "pages": 1,
     "items": [
       {
-        "id": 1001,
+        "id": "1001",
         "name": "多 Agent 调研框架综述",
         "topic": "对比主流多 Agent 调研框架的架构与适用性",
         "timeRange": {
@@ -862,7 +862,7 @@ GET /deep/research/topics
         },
         "preferredSources": ["CNKI", "OPENALEX"],
         "excludeKeywords": ["商业推广"],
-        "ownerId": 1001,
+        "ownerId": "1001",
         "status": "NORMAL",
         "createdAt": "2026-12-08T10:00:00Z",
         "updatedAt": "2026-12-08T10:00:00Z"
@@ -880,14 +880,14 @@ GET /deep/research/topics
 | `data.size` | 每页条数 | number | `10` |
 | `data.total` | 总记录数 | number | `1` |
 | `data.pages` | 总页数 | number | `1` |
-| `data.items[].id` | 专题 ID | number | `1001` |
+| `data.items[].id` | 专题 ID | string | `1001` |
 | `data.items[].name` | 专题名称 | string | `"多 Agent 调研框架综述"` |
 | `data.items[].topic` | 调研主题描述 | string | `"对比主流多 Agent..."` |
 | `data.items[].timeRange.from` | 开始日期 | string | `"2022-01-01"` |
 | `data.items[].timeRange.to` | 结束日期 | string | `"2026-12-05"` |
 | `data.items[].preferredSources` | 偏好来源列表 | array[string] | `["CNKI"]` |
 | `data.items[].excludeKeywords` | 排除关键词列表 | array[string] | `["商业推广"]` |
-| `data.items[].ownerId` | 所有者用户 ID | number | `1001` |
+| `data.items[].ownerId` | 所有者用户 ID | string | `1001` |
 | `data.items[].status` | 专题状态 | string | `"NORMAL"` |
 | `data.items[].createdAt` | 创建时间 | string | `"2026-12-08T10:00:00Z"` |
 | `data.items[].updatedAt` | 更新时间 | string | `"2026-12-08T10:00:00Z"` |
@@ -918,7 +918,7 @@ GET /deep/research/topics/{topicId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "topicId": 1001
+    "topicId": "1001"
   }
 }
 ```
@@ -928,7 +928,7 @@ GET /deep/research/topics/{topicId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.topicId` | 专题 ID | number | 是 | `1001` |
+| `path.topicId` | 专题 ID | string | 是 | `1001` |
 
 #### 成功响应示例
 
@@ -937,7 +937,7 @@ GET /deep/research/topics/{topicId}
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 1001,
+    "id": "1001",
     "name": "多 Agent 调研框架综述",
     "topic": "对比主流多 Agent 调研框架的架构与适用性",
     "timeRange": {
@@ -946,7 +946,7 @@ GET /deep/research/topics/{topicId}
     },
     "preferredSources": ["CNKI", "OPENALEX"],
     "excludeKeywords": ["商业推广"],
-    "ownerId": 1001,
+    "ownerId": "1001",
     "status": "NORMAL",
     "createdAt": "2026-12-08T10:00:00Z",
     "updatedAt": "2026-12-08T10:00:00Z"
@@ -958,14 +958,14 @@ GET /deep/research/topics/{topicId}
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 专题 ID | number | `1001` |
+| `data.id` | 专题 ID | string | `1001` |
 | `data.name` | 专题名称 | string | `"多 Agent 调研框架综述"` |
 | `data.topic` | 调研主题描述 | string | `"对比主流多 Agent..."` |
 | `data.timeRange.from` | 开始日期 | string | `"2022-01-01"` |
 | `data.timeRange.to` | 结束日期 | string | `"2026-12-05"` |
 | `data.preferredSources` | 偏好来源列表 | array[string] | `["CNKI"]` |
 | `data.excludeKeywords` | 排除关键词列表 | array[string] | `["商业推广"]` |
-| `data.ownerId` | 所有者用户 ID | number | `1001` |
+| `data.ownerId` | 所有者用户 ID | string | `1001` |
 | `data.status` | 专题状态 | string | `"NORMAL"` |
 | `data.createdAt` | 创建时间 | string | `"2026-12-08T10:00:00Z"` |
 | `data.updatedAt` | 更新时间 | string | `"2026-12-08T10:00:00Z"` |
@@ -996,7 +996,7 @@ PUT /deep/research/topics/{topicId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "topicId": 1001
+    "topicId": "1001"
   },
   "body": {
     "name": "多 Agent 调研框架综述（更新）",
@@ -1016,7 +1016,7 @@ PUT /deep/research/topics/{topicId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.topicId` | 专题 ID | number | 是 | `1001` |
+| `path.topicId` | 专题 ID | string | 是 | `1001` |
 | `body.name` | 专题名称 | string | 是 | `"多 Agent 调研框架综述（更新）"` |
 | `body.topic` | 调研主题描述 | string | 是 | `"对比主流多 Agent..."` |
 | `body.timeRange.from` | 开始日期 | string | 否 | `"2022-01-01"` |
@@ -1031,7 +1031,7 @@ PUT /deep/research/topics/{topicId}
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 1001,
+    "id": "1001",
     "name": "多 Agent 调研框架综述（更新）",
     "topic": "对比主流多 Agent 调研框架的研究现状与局限",
     "timeRange": {
@@ -1040,7 +1040,7 @@ PUT /deep/research/topics/{topicId}
     },
     "preferredSources": ["CNKI", "OPENALEX", "SEMANTIC_SCHOLAR"],
     "excludeKeywords": ["论文代写"],
-    "ownerId": 1001,
+    "ownerId": "1001",
     "status": "NORMAL",
     "createdAt": "2026-12-08T10:00:00Z",
     "updatedAt": "2026-12-08T11:00:00Z"
@@ -1078,7 +1078,7 @@ DELETE /deep/research/topics/{topicId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "topicId": 1001
+    "topicId": "1001"
   }
 }
 ```
@@ -1088,7 +1088,7 @@ DELETE /deep/research/topics/{topicId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.topicId` | 专题 ID | number | 是 | `1001` |
+| `path.topicId` | 专题 ID | string | 是 | `1001` |
 
 #### 成功响应示例
 
@@ -1097,7 +1097,7 @@ DELETE /deep/research/topics/{topicId}
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 1001,
+    "id": "1001",
     "deleted": true
   }
 }
@@ -1107,7 +1107,7 @@ DELETE /deep/research/topics/{topicId}
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 已删除专题 ID | number | `1001` |
+| `data.id` | 已删除专题 ID | string | `1001` |
 | `data.deleted` | 是否删除成功 | boolean | `true` |
 
 #### 失败响应示例
@@ -1136,7 +1136,7 @@ POST /deep/research/topics/{topicId}/materials/attach
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "topicId": 1001
+    "topicId": "1001"
   },
   "body": {
     "materialIds": [2001, 2002]
@@ -1149,7 +1149,7 @@ POST /deep/research/topics/{topicId}/materials/attach
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.topicId` | 专题 ID | number | 是 | `1001` |
+| `path.topicId` | 专题 ID | string | 是 | `1001` |
 | `body.materialIds` | 待追加资料 ID 列表 | array[number] | 是 | `[2001, 2002]` |
 
 #### 成功响应示例
@@ -1159,7 +1159,7 @@ POST /deep/research/topics/{topicId}/materials/attach
   "code": "0",
   "message": "ok",
   "data": {
-    "topicId": 1001,
+    "topicId": "1001",
     "attachedMaterialIds": [2001, 2002],
     "skippedMaterialIds": [],
     "attachedCount": 2
@@ -1171,7 +1171,7 @@ POST /deep/research/topics/{topicId}/materials/attach
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.topicId` | 专题 ID | number | `1001` |
+| `data.topicId` | 专题 ID | string | `1001` |
 | `data.attachedMaterialIds` | 成功追加的资料 ID 列表 | array[number] | `[2001]` |
 | `data.skippedMaterialIds` | 跳过的资料 ID 列表 | array[number] | `[]` |
 | `data.attachedCount` | 成功追加数量 | number | `2` |
@@ -1205,7 +1205,7 @@ POST /deep/research/tasks
     "Idempotency-Key": "task-20261208-001"
   },
   "body": {
-    "topicId": 1001,
+    "topicId": "1001",
     "maxRetrievalRounds": 2,
     "enableWebSearch": true,
     "enablePaidSources": true,
@@ -1220,7 +1220,7 @@ POST /deep/research/tasks
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
 | `headers.Idempotency-Key` | 幂等键 | string | 否 | `"task-20261208-001"` |
-| `body.topicId` | 专题 ID | number | 是 | `1001` |
+| `body.topicId` | 专题 ID | string | 是 | `1001` |
 | `body.maxRetrievalRounds` | 最大补检轮次 | number | 否 | `2` |
 | `body.enableWebSearch` | 是否启用网页搜索 | boolean | 否 | `true` |
 | `body.enablePaidSources` | 是否启用用户 Key 付费源 | boolean | 否 | `true` |
@@ -1233,8 +1233,8 @@ POST /deep/research/tasks
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 3001,
-    "topicId": 1001,
+    "id": "3001",
+    "topicId": "1001",
     "status": "CREATED",
     "currentNode": "PLANNING",
     "retrievalRound": 0,
@@ -1254,8 +1254,8 @@ POST /deep/research/tasks
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 任务 ID | number | `3001` |
-| `data.topicId` | 专题 ID | number | `1001` |
+| `data.id` | 任务 ID | string | `3001` |
+| `data.topicId` | 专题 ID | string | `1001` |
 | `data.status` | 任务状态 | string | `"CREATED"` |
 | `data.currentNode` | 当前节点 | string | `"PLANNING"` |
 | `data.retrievalRound` | 当前检索轮次 | number | `0` |
@@ -1294,7 +1294,7 @@ GET /deep/research/tasks/{taskId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "taskId": 3001
+    "taskId": "3001"
   }
 }
 ```
@@ -1304,7 +1304,7 @@ GET /deep/research/tasks/{taskId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.taskId` | 任务 ID | number | 是 | `3001` |
+| `path.taskId` | 任务 ID | string | 是 | `3001` |
 
 #### 成功响应示例
 
@@ -1313,8 +1313,8 @@ GET /deep/research/tasks/{taskId}
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 3001,
-    "topicId": 1001,
+    "id": "3001",
+    "topicId": "1001",
     "status": "RETRIEVING",
     "currentNode": "RETRIEVAL",
     "retrievalRound": 1,
@@ -1363,7 +1363,7 @@ GET /deep/research/tasks
     "page": 1,
     "size": 10,
     "sort": "createdAt,desc",
-    "topicId": 1001,
+    "topicId": "1001",
     "status": "COMPLETED"
   }
 }
@@ -1377,7 +1377,7 @@ GET /deep/research/tasks
 | `query.page` | 页码 | number | 否 | `1` |
 | `query.size` | 每页条数 | number | 否 | `10` |
 | `query.sort` | 排序表达式 | string | 否 | `"createdAt,desc"` |
-| `query.topicId` | 专题 ID 筛选 | number | 否 | `1001` |
+| `query.topicId` | 专题 ID 筛选 | string | 否 | `1001` |
 | `query.status` | 任务状态筛选 | string | 否 | `"COMPLETED"` |
 
 #### 成功响应示例
@@ -1393,8 +1393,8 @@ GET /deep/research/tasks
     "pages": 1,
     "items": [
       {
-        "id": 3001,
-        "topicId": 1001,
+        "id": "3001",
+        "topicId": "1001",
         "status": "COMPLETED",
         "currentNode": "COMPLETED",
         "retrievalRound": 1,
@@ -1420,8 +1420,8 @@ GET /deep/research/tasks
 | `data.size` | 每页条数 | number | `10` |
 | `data.total` | 总记录数 | number | `1` |
 | `data.pages` | 总页数 | number | `1` |
-| `data.items[].id` | 任务 ID | number | `3001` |
-| `data.items[].topicId` | 专题 ID | number | `1001` |
+| `data.items[].id` | 任务 ID | string | `3001` |
+| `data.items[].topicId` | 专题 ID | string | `1001` |
 | `data.items[].status` | 任务状态 | string | `"COMPLETED"` |
 | `data.items[].currentNode` | 当前节点 | string | `"COMPLETED"` |
 | `data.items[].retrievalRound` | 当前检索轮次 | number | `1` |
@@ -1460,7 +1460,7 @@ POST /deep/research/tasks/{taskId}/cancel
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "taskId": 3001
+    "taskId": "3001"
   },
   "body": {}
 }
@@ -1471,7 +1471,7 @@ POST /deep/research/tasks/{taskId}/cancel
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.taskId` | 任务 ID | number | 是 | `3001` |
+| `path.taskId` | 任务 ID | string | 是 | `3001` |
 
 #### 成功响应示例
 
@@ -1480,8 +1480,8 @@ POST /deep/research/tasks/{taskId}/cancel
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 3001,
-    "topicId": 1001,
+    "id": "3001",
+    "topicId": "1001",
     "status": "CANCELLED",
     "currentNode": "RETRIEVING",
     "retrievalRound": 1,
@@ -1527,7 +1527,7 @@ POST /deep/research/tasks/{taskId}/retry
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "taskId": 3001
+    "taskId": "3001"
   },
   "body": {}
 }
@@ -1538,7 +1538,7 @@ POST /deep/research/tasks/{taskId}/retry
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.taskId` | 任务 ID | number | 是 | `3001` |
+| `path.taskId` | 任务 ID | string | 是 | `3001` |
 
 #### 成功响应示例
 
@@ -1547,8 +1547,8 @@ POST /deep/research/tasks/{taskId}/retry
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 3001,
-    "topicId": 1001,
+    "id": "3001",
+    "topicId": "1001",
     "status": "RETRYING",
     "currentNode": "EVALUATING",
     "retrievalRound": 1,
@@ -1594,7 +1594,7 @@ GET /deep/research/tasks/{taskId}/nodes
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "taskId": 3001
+    "taskId": "3001"
   },
   "query": {
     "page": 1,
@@ -1609,7 +1609,7 @@ GET /deep/research/tasks/{taskId}/nodes
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.taskId` | 任务 ID | number | 是 | `3001` |
+| `path.taskId` | 任务 ID | string | 是 | `3001` |
 | `query.page` | 页码 | number | 否 | `1` |
 | `query.size` | 每页条数 | number | 否 | `10` |
 | `query.agentType` | Agent 类型筛选 | string | 否 | `"RETRIEVAL"` |
@@ -1627,8 +1627,8 @@ GET /deep/research/tasks/{taskId}/nodes
     "pages": 1,
     "items": [
       {
-        "id": 4001,
-        "taskId": 3001,
+        "id": "4001",
+        "taskId": "3001",
         "agentType": "RETRIEVAL",
         "nodeName": "retrieval-node",
         "status": "SUCCESS",
@@ -1655,8 +1655,8 @@ GET /deep/research/tasks/{taskId}/nodes
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.items[].id` | 节点记录 ID | number | `4001` |
-| `data.items[].taskId` | 任务 ID | number | `3001` |
+| `data.items[].id` | 节点记录 ID | string | `4001` |
+| `data.items[].taskId` | 任务 ID | string | `3001` |
 | `data.items[].agentType` | Agent 类型 | string | `"RETRIEVAL"` |
 | `data.items[].nodeName` | Graph 节点名称 | string | `"retrieval-node"` |
 | `data.items[].status` | 节点状态 | string | `"SUCCESS"` |
@@ -1698,7 +1698,7 @@ GET /deep/research/tasks/{taskId}/events
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "taskId": 3001
+    "taskId": "3001"
   },
   "query": {
     "page": 1,
@@ -1713,7 +1713,7 @@ GET /deep/research/tasks/{taskId}/events
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.taskId` | 任务 ID | number | 是 | `3001` |
+| `path.taskId` | 任务 ID | string | 是 | `3001` |
 | `query.page` | 页码 | number | 否 | `1` |
 | `query.size` | 每页条数 | number | 否 | `10` |
 | `query.eventType` | 事件类型筛选 | string | 否 | `"TASK_STATUS_CHANGED"` |
@@ -1731,8 +1731,8 @@ GET /deep/research/tasks/{taskId}/events
     "pages": 1,
     "items": [
       {
-        "id": 5001,
-        "taskId": 3001,
+        "id": "5001",
+        "taskId": "3001",
         "eventType": "TASK_STATUS_CHANGED",
         "eventStatus": "PROCESSED",
         "messageId": "msg-001",
@@ -1753,8 +1753,8 @@ GET /deep/research/tasks/{taskId}/events
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.items[].id` | 事件 ID | number | `5001` |
-| `data.items[].taskId` | 任务 ID | number | `3001` |
+| `data.items[].id` | 事件 ID | string | `5001` |
+| `data.items[].taskId` | 任务 ID | string | `3001` |
 | `data.items[].eventType` | 事件类型 | string | `"TASK_STATUS_CHANGED"` |
 | `data.items[].eventStatus` | 事件处理状态 | string | `"PROCESSED"` |
 | `data.items[].messageId` | RabbitMQ 消息 ID | string | `"msg-001"` |
@@ -1789,7 +1789,7 @@ GET /deep/research/tasks/{taskId}/progress
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "taskId": 3001
+    "taskId": "3001"
   }
 }
 ```
@@ -1799,7 +1799,7 @@ GET /deep/research/tasks/{taskId}/progress
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.taskId` | 任务 ID | number | 是 | `3001` |
+| `path.taskId` | 任务 ID | string | 是 | `3001` |
 
 #### 成功响应示例
 
@@ -1808,7 +1808,7 @@ GET /deep/research/tasks/{taskId}/progress
   "code": "0",
   "message": "ok",
   "data": {
-    "taskId": 3001,
+    "taskId": "3001",
     "status": "EVALUATING",
     "currentNode": "EVALUATION",
     "percent": 45,
@@ -1844,7 +1844,7 @@ GET /deep/research/tasks/{taskId}/progress
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.taskId` | 任务 ID | number | `3001` |
+| `data.taskId` | 任务 ID | string | `3001` |
 | `data.status` | 任务状态 | string | `"EVALUATING"` |
 | `data.currentNode` | 当前节点 | string | `"EVALUATION"` |
 | `data.percent` | 粗略进度百分比 | number | `45` |
@@ -1885,7 +1885,7 @@ POST /deep/research/topics/{topicId}/materials/upload
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "topicId": 1001
+    "topicId": "1001"
   },
   "formData": {
     "file": "@/tmp/research.pdf"
@@ -1900,7 +1900,7 @@ POST /deep/research/topics/{topicId}/materials/upload
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.topicId` | 专题 ID | number | 是 | `1001` |
+| `path.topicId` | 专题 ID | string | 是 | `1001` |
 | `formData.file` | PDF 文件 | file | 是 | `"@/tmp/research.pdf"` |
 
 #### 成功响应示例
@@ -1910,8 +1910,8 @@ POST /deep/research/topics/{topicId}/materials/upload
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 2001,
-    "topicId": 1001,
+    "id": "2001",
+    "topicId": "1001",
     "taskId": null,
     "title": "research.pdf",
     "url": null,
@@ -1941,8 +1941,8 @@ POST /deep/research/topics/{topicId}/materials/upload
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 资料 ID | number | `2001` |
-| `data.topicId` | 专题 ID | number | `1001` |
+| `data.id` | 资料 ID | string | `2001` |
+| `data.topicId` | 专题 ID | string | `1001` |
 | `data.taskId` | 采集任务 ID | number / null | `null` |
 | `data.title` | 资料标题 | string | `"research.pdf"` |
 | `data.url` | 原始链接 | string / null | `null` |
@@ -1989,7 +1989,7 @@ GET /deep/research/topics/{topicId}/materials
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "topicId": 1001
+    "topicId": "1001"
   },
   "query": {
     "page": 1,
@@ -2005,7 +2005,7 @@ GET /deep/research/topics/{topicId}/materials
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.topicId` | 专题 ID | number | 是 | `1001` |
+| `path.topicId` | 专题 ID | string | 是 | `1001` |
 | `query.page` | 页码 | number | 否 | `1` |
 | `query.size` | 每页条数 | number | 否 | `10` |
 | `query.sourceType` | 资料类型筛选 | string | 否 | `"PDF"` |
@@ -2024,8 +2024,8 @@ GET /deep/research/topics/{topicId}/materials
     "pages": 1,
     "items": [
       {
-        "id": 2001,
-        "topicId": 1001,
+        "id": "2001",
+        "topicId": "1001",
         "taskId": null,
         "title": "research.pdf",
         "url": null,
@@ -2083,7 +2083,7 @@ GET /deep/research/materials/{materialId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "materialId": 2001
+    "materialId": "2001"
   }
 }
 ```
@@ -2093,7 +2093,7 @@ GET /deep/research/materials/{materialId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.materialId` | 资料 ID | number | 是 | `2001` |
+| `path.materialId` | 资料 ID | string | 是 | `2001` |
 
 #### 成功响应示例
 
@@ -2102,8 +2102,8 @@ GET /deep/research/materials/{materialId}
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 2001,
-    "topicId": 1001,
+    "id": "2001",
+    "topicId": "1001",
     "taskId": null,
     "title": "research.pdf",
     "url": null,
@@ -2159,7 +2159,7 @@ DELETE /deep/research/materials/{materialId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "materialId": 2001
+    "materialId": "2001"
   }
 }
 ```
@@ -2169,7 +2169,7 @@ DELETE /deep/research/materials/{materialId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.materialId` | 资料 ID | number | 是 | `2001` |
+| `path.materialId` | 资料 ID | string | 是 | `2001` |
 
 #### 成功响应示例
 
@@ -2178,7 +2178,7 @@ DELETE /deep/research/materials/{materialId}
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 2001,
+    "id": "2001",
     "deleted": true
   }
 }
@@ -2188,7 +2188,7 @@ DELETE /deep/research/materials/{materialId}
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 已删除资料 ID | number | `2001` |
+| `data.id` | 已删除资料 ID | string | `2001` |
 | `data.deleted` | 是否删除成功 | boolean | `true` |
 
 #### 失败响应示例
@@ -2217,7 +2217,7 @@ GET /deep/research/materials/{materialId}/chunks
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "materialId": 2001
+    "materialId": "2001"
   },
   "query": {
     "page": 1,
@@ -2231,7 +2231,7 @@ GET /deep/research/materials/{materialId}/chunks
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.materialId` | 资料 ID | number | 是 | `2001` |
+| `path.materialId` | 资料 ID | string | 是 | `2001` |
 | `query.page` | 页码 | number | 否 | `1` |
 | `query.size` | 每页条数 | number | 否 | `10` |
 
@@ -2248,8 +2248,8 @@ GET /deep/research/materials/{materialId}/chunks
     "pages": 1,
     "items": [
       {
-        "id": 6001,
-        "materialId": 2001,
+        "id": "6001",
+        "materialId": "2001",
         "chunkIndex": 0,
         "sectionTitle": "1. 引言",
         "content": "多 Agent 调研框架通过多个智能体协同完成资料检索……",
@@ -2272,8 +2272,8 @@ GET /deep/research/materials/{materialId}/chunks
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.items[].id` | 分片 ID | number | `6001` |
-| `data.items[].materialId` | 资料 ID | number | `2001` |
+| `data.items[].id` | 分片 ID | string | `6001` |
+| `data.items[].materialId` | 资料 ID | string | `2001` |
 | `data.items[].chunkIndex` | 分片序号 | number | `0` |
 | `data.items[].sectionTitle` | 章节标题 | string | `"1. 引言"` |
 | `data.items[].content` | 分片正文 | string | `"多 Agent 调研框架..."` |
@@ -2311,7 +2311,7 @@ POST /deep/research/materials/{materialId}/reindex
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "materialId": 2001
+    "materialId": "2001"
   },
   "body": {
     "force": false
@@ -2324,7 +2324,7 @@ POST /deep/research/materials/{materialId}/reindex
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.materialId` | 资料 ID | number | 是 | `2001` |
+| `path.materialId` | 资料 ID | string | 是 | `2001` |
 | `body.force` | 是否强制重建已有分片 | boolean | 否 | `false` |
 
 #### 成功响应示例
@@ -2334,7 +2334,7 @@ POST /deep/research/materials/{materialId}/reindex
   "code": "0",
   "message": "ok",
   "data": {
-    "materialId": 2001,
+    "materialId": "2001",
     "chunkCount": 24,
     "status": "SUCCESS",
     "message": "重新分块与向量化完成"
@@ -2346,7 +2346,7 @@ POST /deep/research/materials/{materialId}/reindex
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.materialId` | 资料 ID | number | `2001` |
+| `data.materialId` | 资料 ID | string | `2001` |
 | `data.chunkCount` | 重建后的分片数量 | number | `24` |
 | `data.status` | 重建状态 | string | `"SUCCESS"` |
 | `data.message` | 结果说明 | string | `"重新分块与向量化完成"` |
@@ -2379,7 +2379,7 @@ GET /deep/research/tasks/{taskId}/plan
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "taskId": 3001
+    "taskId": "3001"
   }
 }
 ```
@@ -2389,7 +2389,7 @@ GET /deep/research/tasks/{taskId}/plan
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.taskId` | 任务 ID | number | 是 | `3001` |
+| `path.taskId` | 任务 ID | string | 是 | `3001` |
 
 #### 成功响应示例
 
@@ -2398,8 +2398,8 @@ GET /deep/research/tasks/{taskId}/plan
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 7001,
-    "taskId": 3001,
+    "id": "7001",
+    "taskId": "3001",
     "version": 1,
     "status": "ACTIVE",
     "planJson": {
@@ -2428,8 +2428,8 @@ GET /deep/research/tasks/{taskId}/plan
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 计划 ID | number | `7001` |
-| `data.taskId` | 任务 ID | number | `3001` |
+| `data.id` | 计划 ID | string | `7001` |
+| `data.taskId` | 任务 ID | string | `3001` |
 | `data.version` | 计划版本 | number | `1` |
 | `data.status` | 计划状态 | string | `"ACTIVE"` |
 | `data.planJson.goal` | 调研目标 | string | `"梳理多 Agent..."` |
@@ -2466,7 +2466,7 @@ GET /deep/research/tasks/{taskId}/report
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "taskId": 3001
+    "taskId": "3001"
   }
 }
 ```
@@ -2476,7 +2476,7 @@ GET /deep/research/tasks/{taskId}/report
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.taskId` | 任务 ID | number | 是 | `3001` |
+| `path.taskId` | 任务 ID | string | 是 | `3001` |
 
 #### 成功响应示例
 
@@ -2485,9 +2485,9 @@ GET /deep/research/tasks/{taskId}/report
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 5001,
-    "taskId": 3001,
-    "topicId": 1001,
+    "id": "5001",
+    "taskId": "3001",
+    "topicId": "1001",
     "title": "多 Agent 调研框架综述",
     "version": 1,
     "contentMd": "# 摘要\n...",
@@ -2503,9 +2503,9 @@ GET /deep/research/tasks/{taskId}/report
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 报告 ID | number | `5001` |
-| `data.taskId` | 任务 ID | number | `3001` |
-| `data.topicId` | 专题 ID | number | `1001` |
+| `data.id` | 报告 ID | string | `5001` |
+| `data.taskId` | 任务 ID | string | `3001` |
+| `data.topicId` | 专题 ID | string | `1001` |
 | `data.title` | 报告标题 | string | `"多 Agent 调研框架综述"` |
 | `data.version` | 报告版本 | number | `1` |
 | `data.contentMd` | Markdown 正文 | string | `"# 摘要\n..."` |
@@ -2540,7 +2540,7 @@ GET /deep/research/reports/{reportId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "reportId": 5001
+    "reportId": "5001"
   }
 }
 ```
@@ -2550,7 +2550,7 @@ GET /deep/research/reports/{reportId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.reportId` | 报告 ID | number | 是 | `5001` |
+| `path.reportId` | 报告 ID | string | 是 | `5001` |
 
 #### 成功响应示例
 
@@ -2586,7 +2586,7 @@ GET /deep/research/reports/{reportId}/versions
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "reportId": 5001
+    "reportId": "5001"
   },
   "query": {
     "page": 1,
@@ -2600,7 +2600,7 @@ GET /deep/research/reports/{reportId}/versions
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.reportId` | 报告 ID | number | 是 | `5001` |
+| `path.reportId` | 报告 ID | string | 是 | `5001` |
 | `query.page` | 页码 | number | 否 | `1` |
 | `query.size` | 每页条数 | number | 否 | `10` |
 
@@ -2617,8 +2617,8 @@ GET /deep/research/reports/{reportId}/versions
     "pages": 1,
     "items": [
       {
-        "id": 8001,
-        "reportId": 5001,
+        "id": "8001",
+        "reportId": "5001",
         "version": 1,
         "contentMd": "# 摘要\n...",
         "note": "首次生成报告",
@@ -2633,8 +2633,8 @@ GET /deep/research/reports/{reportId}/versions
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.items[].id` | 快照 ID | number | `8001` |
-| `data.items[].reportId` | 报告 ID | number | `5001` |
+| `data.items[].id` | 快照 ID | string | `8001` |
+| `data.items[].reportId` | 报告 ID | string | `5001` |
 | `data.items[].version` | 快照版本 | number | `1` |
 | `data.items[].contentMd` | 快照 Markdown 正文 | string | `"# 摘要\n..."` |
 | `data.items[].note` | 快照备注 | string / null | `"首次生成报告"` |
@@ -2666,7 +2666,7 @@ GET /deep/research/reports/{reportId}/evidence
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "reportId": 5001
+    "reportId": "5001"
   },
   "query": {
     "page": 1,
@@ -2681,7 +2681,7 @@ GET /deep/research/reports/{reportId}/evidence
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.reportId` | 报告 ID | number | 是 | `5001` |
+| `path.reportId` | 报告 ID | string | 是 | `5001` |
 | `query.page` | 页码 | number | 否 | `1` |
 | `query.size` | 每页条数 | number | 否 | `10` |
 | `query.verificationStatus` | 校验状态筛选 | string | 否 | `"PASSED"` |
@@ -2699,12 +2699,12 @@ GET /deep/research/reports/{reportId}/evidence
     "pages": 1,
     "items": [
       {
-        "id": 9001,
+        "id": "9001",
         "evidenceNo": "E-001",
-        "taskId": 3001,
-        "reportId": 5001,
-        "materialId": 2001,
-        "chunkId": 6001,
+        "taskId": "3001",
+        "reportId": "5001",
+        "materialId": "2001",
+        "chunkId": "6001",
         "statement": "RAG 能显著降低长文档问答中的事实偏差。",
         "quote": "实验显示引用准确率提升……",
         "pageNo": 5,
@@ -2726,12 +2726,12 @@ GET /deep/research/reports/{reportId}/evidence
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.items[].id` | 证据 ID | number | `9001` |
+| `data.items[].id` | 证据 ID | string | `9001` |
 | `data.items[].evidenceNo` | 证据编号 | string | `"E-001"` |
-| `data.items[].taskId` | 任务 ID | number | `3001` |
-| `data.items[].reportId` | 报告 ID | number | `5001` |
-| `data.items[].materialId` | 来源资料 ID | number | `2001` |
-| `data.items[].chunkId` | 来源分片 ID | number | `6001` |
+| `data.items[].taskId` | 任务 ID | string | `3001` |
+| `data.items[].reportId` | 报告 ID | string | `5001` |
+| `data.items[].materialId` | 来源资料 ID | string | `2001` |
+| `data.items[].chunkId` | 来源分片 ID | string | `6001` |
 | `data.items[].statement` | 报告中的表述 | string | `"RAG 能显著..."` |
 | `data.items[].quote` | 原文摘录 | string | `"实验显示..."` |
 | `data.items[].pageNo` | PDF 页码 | number / null | `5` |
@@ -2769,7 +2769,7 @@ GET /deep/research/reports/{reportId}/export
     "Idempotency-Key": "export-20261208-001"
   },
   "path": {
-    "reportId": 5001
+    "reportId": "5001"
   },
   "query": {
     "format": "DOCX"
@@ -2783,7 +2783,7 @@ GET /deep/research/reports/{reportId}/export
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
 | `headers.Idempotency-Key` | 幂等键 | string | 否 | `"export-20261208-001"` |
-| `path.reportId` | 报告 ID | number | 是 | `5001` |
+| `path.reportId` | 报告 ID | string | 是 | `5001` |
 | `query.format` | 导出格式 | string | 否 | `"DOCX"` |
 
 #### 成功响应示例
@@ -2793,8 +2793,8 @@ GET /deep/research/reports/{reportId}/export
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 10001,
-    "reportId": 5001,
+    "id": "10001",
+    "reportId": "5001",
     "format": "DOCX",
     "status": "PENDING",
     "fileName": null,
@@ -2841,7 +2841,7 @@ POST /deep/research/exports
     "Idempotency-Key": "export-20261208-002"
   },
   "body": {
-    "reportId": 5001,
+    "reportId": "5001",
     "format": "PDF"
   }
 }
@@ -2853,7 +2853,7 @@ POST /deep/research/exports
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
 | `headers.Idempotency-Key` | 幂等键 | string | 否 | `"export-20261208-002"` |
-| `body.reportId` | 报告 ID | number | 是 | `5001` |
+| `body.reportId` | 报告 ID | string | 是 | `5001` |
 | `body.format` | 导出格式 | string | 否 | `"PDF"` |
 
 #### 成功响应示例
@@ -2863,8 +2863,8 @@ POST /deep/research/exports
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 10002,
-    "reportId": 5001,
+    "id": "10002",
+    "reportId": "5001",
     "format": "PDF",
     "status": "PENDING",
     "fileName": null,
@@ -2908,7 +2908,7 @@ GET /deep/research/exports/{exportId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "exportId": 10002
+    "exportId": "10002"
   }
 }
 ```
@@ -2918,7 +2918,7 @@ GET /deep/research/exports/{exportId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.exportId` | 导出任务 ID | number | 是 | `10002` |
+| `path.exportId` | 导出任务 ID | string | 是 | `10002` |
 
 #### 成功响应示例
 
@@ -2927,8 +2927,8 @@ GET /deep/research/exports/{exportId}
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 10002,
-    "reportId": 5001,
+    "id": "10002",
+    "reportId": "5001",
     "format": "PDF",
     "status": "SUCCESS",
     "fileName": "research-report-5001.pdf",
@@ -2946,8 +2946,8 @@ GET /deep/research/exports/{exportId}
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 导出任务 ID | number | `10002` |
-| `data.reportId` | 报告 ID | number | `5001` |
+| `data.id` | 导出任务 ID | string | `10002` |
+| `data.reportId` | 报告 ID | string | `5001` |
 | `data.format` | 导出格式 | string | `"PDF"` |
 | `data.status` | 导出状态 | string | `"SUCCESS"` |
 | `data.fileName` | 导出文件名 | string / null | `"research-report-5001.pdf"` |
@@ -2984,7 +2984,7 @@ GET /deep/research/exports/{exportId}/download
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "exportId": 10002
+    "exportId": "10002"
   }
 }
 ```
@@ -2994,7 +2994,7 @@ GET /deep/research/exports/{exportId}/download
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.exportId` | 导出任务 ID | number | 是 | `10002` |
+| `path.exportId` | 导出任务 ID | string | 是 | `10002` |
 
 #### 成功响应示例
 
@@ -3003,7 +3003,7 @@ GET /deep/research/exports/{exportId}/download
   "code": "0",
   "message": "ok",
   "data": {
-    "exportId": 10002,
+    "exportId": "10002",
     "fileName": "research-report-5001.pdf",
     "format": "PDF",
     "downloadUrl": "https://minio.example.com/deep-research/exports/research-report-5001.pdf?X-Amz-Expires=300",
@@ -3016,7 +3016,7 @@ GET /deep/research/exports/{exportId}/download
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.exportId` | 导出任务 ID | number | `10002` |
+| `data.exportId` | 导出任务 ID | string | `10002` |
 | `data.fileName` | 文件名 | string | `"research-report-5001.pdf"` |
 | `data.format` | 导出格式 | string | `"PDF"` |
 | `data.downloadUrl` | MinIO 预签名下载链接 | string | `"https://minio..."` |
@@ -3079,8 +3079,8 @@ GET /deep/research/credentials
     "pages": 1,
     "items": [
       {
-        "id": 11001,
-        "userId": 1001,
+        "id": "11001",
+        "userId": "1001",
         "provider": "CNKI",
         "secretTail": "****abcd",
         "status": "ACTIVE",
@@ -3097,8 +3097,8 @@ GET /deep/research/credentials
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.items[].id` | 凭据 ID | number | `11001` |
-| `data.items[].userId` | 用户 ID | number | `1001` |
+| `data.items[].id` | 凭据 ID | string | `11001` |
+| `data.items[].userId` | 用户 ID | string | `1001` |
 | `data.items[].provider` | 提供方 | string | `"CNKI"` |
 | `data.items[].secretTail` | 脱敏尾号 | string | `"****abcd"` |
 | `data.items[].status` | 凭据状态 | string | `"ACTIVE"` |
@@ -3153,8 +3153,8 @@ POST /deep/research/credentials
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 11001,
-    "userId": 1001,
+    "id": "11001",
+    "userId": "1001",
     "provider": "CNKI",
     "secretTail": "****abcd",
     "status": "ACTIVE",
@@ -3195,7 +3195,7 @@ PUT /deep/research/credentials/{credentialId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "credentialId": 11001
+    "credentialId": "11001"
   },
   "body": {
     "apiKey": "new-user-provided-secret",
@@ -3209,7 +3209,7 @@ PUT /deep/research/credentials/{credentialId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.credentialId` | 凭据 ID | number | 是 | `11001` |
+| `path.credentialId` | 凭据 ID | string | 是 | `11001` |
 | `body.apiKey` | 新的 API Key 明文 | string | 是 | `"new-user-provided-secret"` |
 | `body.status` | 凭据状态 | string | 否 | `"ACTIVE"` |
 
@@ -3220,8 +3220,8 @@ PUT /deep/research/credentials/{credentialId}
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 11001,
-    "userId": 1001,
+    "id": "11001",
+    "userId": "1001",
     "provider": "CNKI",
     "secretTail": "****efgh",
     "status": "ACTIVE",
@@ -3262,7 +3262,7 @@ DELETE /deep/research/credentials/{credentialId}
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "credentialId": 11001
+    "credentialId": "11001"
   }
 }
 ```
@@ -3272,7 +3272,7 @@ DELETE /deep/research/credentials/{credentialId}
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.credentialId` | 凭据 ID | number | 是 | `11001` |
+| `path.credentialId` | 凭据 ID | string | 是 | `11001` |
 
 #### 成功响应示例
 
@@ -3281,7 +3281,7 @@ DELETE /deep/research/credentials/{credentialId}
   "code": "0",
   "message": "ok",
   "data": {
-    "id": 11001,
+    "id": "11001",
     "deleted": true
   }
 }
@@ -3291,7 +3291,7 @@ DELETE /deep/research/credentials/{credentialId}
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.id` | 已删除凭据 ID | number | `11001` |
+| `data.id` | 已删除凭据 ID | string | `11001` |
 | `data.deleted` | 是否删除成功 | boolean | `true` |
 
 #### 失败响应示例
@@ -3320,7 +3320,7 @@ POST /deep/research/credentials/{credentialId}/validate
     "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9..."
   },
   "path": {
-    "credentialId": 11001
+    "credentialId": "11001"
   },
   "body": {}
 }
@@ -3331,7 +3331,7 @@ POST /deep/research/credentials/{credentialId}/validate
 | 字段 | 含义 | 类型 | 是否必填 | 示例 |
 | --- | --- | --- | --- | --- |
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
-| `path.credentialId` | 凭据 ID | number | 是 | `11001` |
+| `path.credentialId` | 凭据 ID | string | 是 | `11001` |
 
 #### 成功响应示例
 
@@ -3340,7 +3340,7 @@ POST /deep/research/credentials/{credentialId}/validate
   "code": "0",
   "message": "ok",
   "data": {
-    "credentialId": 11001,
+    "credentialId": "11001",
     "provider": "CNKI",
     "valid": true,
     "message": "凭据有效",
@@ -3353,7 +3353,7 @@ POST /deep/research/credentials/{credentialId}/validate
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.credentialId` | 凭据 ID | number | `11001` |
+| `data.credentialId` | 凭据 ID | string | `11001` |
 | `data.provider` | 提供方 | string | `"CNKI"` |
 | `data.valid` | 是否有效 | boolean | `true` |
 | `data.message` | 校验说明 | string | `"凭据有效"` |
@@ -3485,7 +3485,7 @@ GET /deep/research/tools/providers
     "pages": 1,
     "items": [
       {
-        "id": 1,
+        "id": "1",
         "name": "OPENALEX",
         "displayName": "OpenAlex",
         "providerType": "ACADEMIC",
@@ -3508,7 +3508,7 @@ GET /deep/research/tools/providers
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.items[].id` | 提供方 ID | number | `1` |
+| `data.items[].id` | 提供方 ID | string | `1` |
 | `data.items[].name` | 系统标识 | string | `"OPENALEX"` |
 | `data.items[].displayName` | 展示名称 | string | `"OpenAlex"` |
 | `data.items[].providerType` | 提供方类型 | string | `"ACADEMIC"` |
@@ -3548,7 +3548,7 @@ GET /deep/research/admin/logs
   "query": {
     "page": 1,
     "size": 20,
-    "taskId": 3001,
+    "taskId": "3001",
     "logType": "TOOL_CALL",
     "level": "ERROR"
   }
@@ -3562,7 +3562,7 @@ GET /deep/research/admin/logs
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
 | `query.page` | 页码 | number | 否 | `1` |
 | `query.size` | 每页条数 | number | 否 | `20` |
-| `query.taskId` | 任务 ID 筛选 | number | 否 | `3001` |
+| `query.taskId` | 任务 ID 筛选 | string | 否 | `3001` |
 | `query.logType` | 日志类型筛选 | string | 否 | `"TOOL_CALL"` |
 | `query.level` | 日志级别筛选 | string | 否 | `"ERROR"` |
 
@@ -3579,10 +3579,10 @@ GET /deep/research/admin/logs
     "pages": 1,
     "items": [
       {
-        "id": 12001,
+        "id": "12001",
         "logType": "TOOL_CALL",
-        "taskId": 3001,
-        "agentNodeId": 4001,
+        "taskId": "3001",
+        "agentNodeId": "4001",
         "toolName": "WEB_SEARCH",
         "level": "ERROR",
         "message": "网页搜索接口超时",
@@ -3599,9 +3599,9 @@ GET /deep/research/admin/logs
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.items[].id` | 日志 ID | number | `12001` |
+| `data.items[].id` | 日志 ID | string | `12001` |
 | `data.items[].logType` | 日志类型 | string | `"TOOL_CALL"` |
-| `data.items[].taskId` | 任务 ID | number | `3001` |
+| `data.items[].taskId` | 任务 ID | string | `3001` |
 | `data.items[].agentNodeId` | Agent 节点 ID | number / null | `4001` |
 | `data.items[].toolName` | 工具名称 | string / null | `"WEB_SEARCH"` |
 | `data.items[].level` | 日志级别 | string | `"ERROR"` |
@@ -3638,7 +3638,7 @@ GET /deep/research/admin/audit-logs
   "query": {
     "page": 1,
     "size": 20,
-    "userId": 1001,
+    "userId": "1001",
     "action": "LOGIN"
   }
 }
@@ -3651,7 +3651,7 @@ GET /deep/research/admin/audit-logs
 | `headers.Authorization` | Bearer Token | string | 是 | `"Bearer eyJhbGci..."` |
 | `query.page` | 页码 | number | 否 | `1` |
 | `query.size` | 每页条数 | number | 否 | `20` |
-| `query.userId` | 用户 ID 筛选 | number | 否 | `1001` |
+| `query.userId` | 用户 ID 筛选 | string | 否 | `1001` |
 | `query.action` | 操作类型筛选 | string | 否 | `"LOGIN"` |
 
 #### 成功响应示例
@@ -3667,8 +3667,8 @@ GET /deep/research/admin/audit-logs
     "pages": 1,
     "items": [
       {
-        "id": 13001,
-        "userId": 1001,
+        "id": "13001",
+        "userId": "1001",
         "action": "LOGIN",
         "resourceType": "USER",
         "resourceId": "1001",
@@ -3687,7 +3687,7 @@ GET /deep/research/admin/audit-logs
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.items[].id` | 审计 ID | number | `13001` |
+| `data.items[].id` | 审计 ID | string | `13001` |
 | `data.items[].userId` | 操作用户 ID | number / null | `1001` |
 | `data.items[].action` | 操作类型 | string | `"LOGIN"` |
 | `data.items[].resourceType` | 资源类型 | string / null | `"USER"` |

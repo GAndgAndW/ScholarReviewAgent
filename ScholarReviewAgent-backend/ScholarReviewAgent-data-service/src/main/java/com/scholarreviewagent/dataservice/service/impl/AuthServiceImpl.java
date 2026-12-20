@@ -10,6 +10,8 @@ import com.scholarreviewagent.common.constant.ErrorMessage.AuthErrorMessage;
 import com.scholarreviewagent.common.constant.ErrorMessage.UserErrorMessage;
 import com.scholarreviewagent.common.exception.BizException;
 import com.scholarreviewagent.common.exception.CommonErrorCode;
+import com.scholarreviewagent.common.id.BusinessIdGenerator;
+import com.scholarreviewagent.common.id.IdPrefix;
 import com.scholarreviewagent.common.security.JwtTokenProvider;
 import com.scholarreviewagent.dataservice.domain.entity.UserAccount;
 import com.scholarreviewagent.dataservice.dto.auth.LoginRequestDto;
@@ -59,6 +61,9 @@ public class AuthServiceImpl implements AuthService {
     /** Token 黑名单服务 */
     private final TokenBlacklistService tokenBlacklistService;
 
+    /** 业务 ID 生成器 */
+    private final BusinessIdGenerator businessIdGenerator;
+
     /**
      * 用户注册
      *
@@ -78,6 +83,7 @@ public class AuthServiceImpl implements AuthService {
         ensureUsernameAvailable(username);
 
         UserAccount user = new UserAccount();
+        user.setId(businessIdGenerator.nextId(IdPrefix.USER_ACCOUNT));
         user.setUsername(username);
         user.setPasswordHash(passwordEncoder.encode(requestDto.getPassword()));
         user.setDisplayName(StrUtil.isBlank(requestDto.getDisplayName()) ? username : requestDto.getDisplayName());
@@ -92,7 +98,8 @@ public class AuthServiceImpl implements AuthService {
         try {
             userAccountMapper.insert(user);
         } catch (DuplicateKeyException exception) {
-            throw buildUserException(CommonErrorCode.CONFLICT.getCode(), UserErrorMessage.USERNAME_ALREADY_EXISTS);
+            throw new BizException(CommonErrorCode.CONFLICT.getCode(),
+                    UserErrorMessage.USERNAME_ALREADY_EXISTS.getErrorMessage());
         }
 
         return BeanUtil.copyProperties(user, UserInfoVo.class);
@@ -207,7 +214,8 @@ public class AuthServiceImpl implements AuthService {
         queryWrapper.eq(UserAccount::getUsername, username);
 
         if (userAccountMapper.selectCount(queryWrapper) > 0) {
-            throw buildUserException(CommonErrorCode.CONFLICT.getCode(), UserErrorMessage.USERNAME_ALREADY_EXISTS);
+            throw new BizException(CommonErrorCode.CONFLICT.getCode(),
+                    UserErrorMessage.USERNAME_ALREADY_EXISTS.getErrorMessage());
         }
     }
 
@@ -232,14 +240,4 @@ public class AuthServiceImpl implements AuthService {
         return new BizException(code, errorMessage.getErrorMessage());
     }
 
-    /**
-     * 构建用户业务异常
-     *
-     * @param code         业务错误码
-     * @param errorMessage 用户错误信息
-     * @return 业务异常
-     */
-    private BizException buildUserException(String code, UserErrorMessage errorMessage) {
-        return new BizException(code, errorMessage.getErrorMessage());
-    }
 }

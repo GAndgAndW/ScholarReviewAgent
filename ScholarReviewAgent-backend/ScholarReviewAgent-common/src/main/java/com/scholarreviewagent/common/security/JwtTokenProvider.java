@@ -63,7 +63,7 @@ public class JwtTokenProvider {
      * @param roles    用户角色集合
      * @return 签发后的 JWT 字符串
      */
-    public String createAccessToken(Long userId, String username, Collection<String> roles) {
+    public String createAccessToken(String userId, String username, Collection<String> roles) {
         Date issuedAt = new Date();
         Date expiration = new Date(issuedAt.getTime() + expirationSeconds * 1000);
 
@@ -74,7 +74,7 @@ public class JwtTokenProvider {
 
         return Jwts.builder()
                 .setClaims(claims)
-                .setSubject(String.valueOf(userId))
+                .setSubject(userId)
                 .setIssuedAt(issuedAt)
                 .setExpiration(expiration)
                 .setId(UUID.randomUUID().toString())

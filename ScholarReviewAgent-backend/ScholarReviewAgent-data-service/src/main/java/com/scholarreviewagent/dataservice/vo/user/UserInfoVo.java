@@ -17,12 +17,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UserInfoVo {
 
-    // 序列化版本号，用于跨 JVM 传输时保持对象版本兼容
+    // 序列化版本号
     private static final long serialVersionUID = 1L;
 
     /** 用户唯一 ID */
-    @Schema(description = "用户 ID", example = "1001")
-    private Long id;
+    @Schema(description = "用户 ID", example = "00010000000000000000001")
+    private String id;
 
     /** 用户登录名 */
     @Schema(description = "登录名", example = "researcher")

@@ -133,7 +133,7 @@ public class JwtAuthWebFilter implements GlobalFilter, Ordered {
                                 headers.remove(AuthConstant.HEADER_TOKEN_JTI.getValue());
 
                                 headers.set(AuthConstant.HEADER_USER_ID.getValue(),
-                                        String.valueOf(claims.get(JwtTokenProvider.CLAIM_USER_ID)));
+                                        String.valueOf(claims.get(JwtTokenProvider.CLAIM_USER_ID, String.class)));
                                 headers.set(AuthConstant.HEADER_USERNAME.getValue(),
                                         String.valueOf(claims.get(JwtTokenProvider.CLAIM_USERNAME)));
                                 headers.set(AuthConstant.HEADER_ROLES.getValue(), resolveRoles(claims));

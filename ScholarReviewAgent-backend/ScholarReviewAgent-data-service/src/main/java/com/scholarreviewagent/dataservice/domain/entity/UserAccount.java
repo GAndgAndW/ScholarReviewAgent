@@ -23,8 +23,8 @@ public class UserAccount {
     private static final long serialVersionUID = 1L;
 
     /** 用户唯一 ID */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
+    @TableId(value = "id", type = IdType.INPUT)
+    private String id;
 
     /** 用户登录名 */
     @TableField("username")

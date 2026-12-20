@@ -69,6 +69,13 @@ mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
 
+# 业务 ID 生成器配置：同一集群内不同实例必须分配不同 datacenterId 与 workerId
+application:
+  id:
+    datacenter-id: ${ID_DATACENTER_ID:1}
+    worker-id: ${ID_WORKER_ID:1}
+    epoch: ${ID_EPOCH:1767225600000}
+
 # JWT 配置：生产环境必须通过环境变量注入安全密钥
 security:
   jwt:
