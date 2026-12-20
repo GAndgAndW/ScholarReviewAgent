@@ -1,4 +1,4 @@
-﻿# DeepResearch Agents 接口文档
+# DeepResearch Agents 接口文档
 
 > 项目标识：deep-research-agents
 > 版本：v1.5.0
@@ -169,7 +169,7 @@ Result<Void>
 | Content-Type | `application/json;charset=UTF-8` |
 | 鉴权 | `Authorization: Bearer {JWT}` |
 | 分页 | `page` 从 1 开始，`size`，`sort` |
-| 时间 | ISO-8601，例如 `2026-12-05T10:00:00Z` |
+| 时间 | `yyyy-MM-dd HH:mm:ss.SSSSSS xxx` UTC 偏移量格式，例如 `2026-12-05 10:00:00.000000 +00:00` |
 | 幂等 | 创建任务、创建导出任务可传 `Idempotency-Key` |
 | 响应码 | 字符串类型 |
 | 语言 | 中文响应，错误码使用数字字符串 |
@@ -830,8 +830,8 @@ POST /deep/research/topics
     "excludeKeywords": ["论文代写", "商业推广"],
     "ownerId": "1001",
     "status": "NORMAL",
-    "createdAt": "2026-12-08T10:00:00Z",
-    "updatedAt": "2026-12-08T10:00:00Z"
+    "createdAt": "2026-12-08 10:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 10:00:00.000000 +00:00"
   }
 }
 ```
@@ -849,8 +849,8 @@ POST /deep/research/topics
 | `data.excludeKeywords` | 排除关键词列表 | array[string] | `["商业推广"]` |
 | `data.ownerId` | 专题所有者用户 ID | string | `1001` |
 | `data.status` | 专题状态 | string | `"NORMAL"` |
-| `data.createdAt` | 创建时间 | string | `"2026-12-08T10:00:00Z"` |
-| `data.updatedAt` | 更新时间 | string | `"2026-12-08T10:00:00Z"` |
+| `data.createdAt` | 创建时间 | string | `"2026-12-08 10:00:00.000000 +00:00"` |
+| `data.updatedAt` | 更新时间 | string | `"2026-12-08 10:00:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -922,8 +922,8 @@ GET /deep/research/topics
         "excludeKeywords": ["商业推广"],
         "ownerId": "1001",
         "status": "NORMAL",
-        "createdAt": "2026-12-08T10:00:00Z",
-        "updatedAt": "2026-12-08T10:00:00Z"
+        "createdAt": "2026-12-08 10:00:00.000000 +00:00",
+        "updatedAt": "2026-12-08 10:00:00.000000 +00:00"
       }
     ]
   }
@@ -947,8 +947,8 @@ GET /deep/research/topics
 | `data.items[].excludeKeywords` | 排除关键词列表 | array[string] | `["商业推广"]` |
 | `data.items[].ownerId` | 所有者用户 ID | string | `1001` |
 | `data.items[].status` | 专题状态 | string | `"NORMAL"` |
-| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08T10:00:00Z"` |
-| `data.items[].updatedAt` | 更新时间 | string | `"2026-12-08T10:00:00Z"` |
+| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08 10:00:00.000000 +00:00"` |
+| `data.items[].updatedAt` | 更新时间 | string | `"2026-12-08 10:00:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -1006,8 +1006,8 @@ GET /deep/research/topics/{topicId}
     "excludeKeywords": ["商业推广"],
     "ownerId": "1001",
     "status": "NORMAL",
-    "createdAt": "2026-12-08T10:00:00Z",
-    "updatedAt": "2026-12-08T10:00:00Z"
+    "createdAt": "2026-12-08 10:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 10:00:00.000000 +00:00"
   }
 }
 ```
@@ -1025,8 +1025,8 @@ GET /deep/research/topics/{topicId}
 | `data.excludeKeywords` | 排除关键词列表 | array[string] | `["商业推广"]` |
 | `data.ownerId` | 所有者用户 ID | string | `1001` |
 | `data.status` | 专题状态 | string | `"NORMAL"` |
-| `data.createdAt` | 创建时间 | string | `"2026-12-08T10:00:00Z"` |
-| `data.updatedAt` | 更新时间 | string | `"2026-12-08T10:00:00Z"` |
+| `data.createdAt` | 创建时间 | string | `"2026-12-08 10:00:00.000000 +00:00"` |
+| `data.updatedAt` | 更新时间 | string | `"2026-12-08 10:00:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -1100,8 +1100,8 @@ PUT /deep/research/topics/{topicId}
     "excludeKeywords": ["论文代写"],
     "ownerId": "1001",
     "status": "NORMAL",
-    "createdAt": "2026-12-08T10:00:00Z",
-    "updatedAt": "2026-12-08T11:00:00Z"
+    "createdAt": "2026-12-08 10:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 11:00:00.000000 +00:00"
   }
 }
 ```
@@ -1302,8 +1302,8 @@ POST /deep/research/tasks
     "errorMessage": null,
     "startedAt": null,
     "finishedAt": null,
-    "createdAt": "2026-12-08T12:00:00Z",
-    "updatedAt": "2026-12-08T12:00:00Z"
+    "createdAt": "2026-12-08 12:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 12:00:00.000000 +00:00"
   }
 }
 ```
@@ -1323,8 +1323,8 @@ POST /deep/research/tasks
 | `data.errorMessage` | 错误信息 | string / null | `null` |
 | `data.startedAt` | 开始时间 | string / null | `null` |
 | `data.finishedAt` | 结束时间 | string / null | `null` |
-| `data.createdAt` | 创建时间 | string | `"2026-12-08T12:00:00Z"` |
-| `data.updatedAt` | 更新时间 | string | `"2026-12-08T12:00:00Z"` |
+| `data.createdAt` | 创建时间 | string | `"2026-12-08 12:00:00.000000 +00:00"` |
+| `data.updatedAt` | 更新时间 | string | `"2026-12-08 12:00:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -1380,10 +1380,10 @@ GET /deep/research/tasks/{taskId}
     "retryCount": 0,
     "maxRetryCount": 3,
     "errorMessage": null,
-    "startedAt": "2026-12-08T12:01:00Z",
+    "startedAt": "2026-12-08 12:01:00.000000 +00:00",
     "finishedAt": null,
-    "createdAt": "2026-12-08T12:00:00Z",
-    "updatedAt": "2026-12-08T12:05:00Z"
+    "createdAt": "2026-12-08 12:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 12:05:00.000000 +00:00"
   }
 }
 ```
@@ -1460,10 +1460,10 @@ GET /deep/research/tasks
         "retryCount": 0,
         "maxRetryCount": 3,
         "errorMessage": null,
-        "startedAt": "2026-12-08T12:01:00Z",
-        "finishedAt": "2026-12-08T12:20:00Z",
-        "createdAt": "2026-12-08T12:00:00Z",
-        "updatedAt": "2026-12-08T12:20:00Z"
+        "startedAt": "2026-12-08 12:01:00.000000 +00:00",
+        "finishedAt": "2026-12-08 12:20:00.000000 +00:00",
+        "createdAt": "2026-12-08 12:00:00.000000 +00:00",
+        "updatedAt": "2026-12-08 12:20:00.000000 +00:00"
       }
     ]
   }
@@ -1487,10 +1487,10 @@ GET /deep/research/tasks
 | `data.items[].retryCount` | 已重试次数 | number | `0` |
 | `data.items[].maxRetryCount` | 最大重试次数 | number | `3` |
 | `data.items[].errorMessage` | 错误信息 | string / null | `null` |
-| `data.items[].startedAt` | 开始时间 | string / null | `"2026-12-08T12:01:00Z"` |
-| `data.items[].finishedAt` | 结束时间 | string / null | `"2026-12-08T12:20:00Z"` |
-| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08T12:00:00Z"` |
-| `data.items[].updatedAt` | 更新时间 | string | `"2026-12-08T12:20:00Z"` |
+| `data.items[].startedAt` | 开始时间 | string / null | `"2026-12-08 12:01:00.000000 +00:00"` |
+| `data.items[].finishedAt` | 结束时间 | string / null | `"2026-12-08 12:20:00.000000 +00:00"` |
+| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08 12:00:00.000000 +00:00"` |
+| `data.items[].updatedAt` | 更新时间 | string | `"2026-12-08 12:20:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -1547,10 +1547,10 @@ POST /deep/research/tasks/{taskId}/cancel
     "retryCount": 0,
     "maxRetryCount": 3,
     "errorMessage": null,
-    "startedAt": "2026-12-08T12:01:00Z",
-    "finishedAt": "2026-12-08T12:10:00Z",
-    "createdAt": "2026-12-08T12:00:00Z",
-    "updatedAt": "2026-12-08T12:10:00Z"
+    "startedAt": "2026-12-08 12:01:00.000000 +00:00",
+    "finishedAt": "2026-12-08 12:10:00.000000 +00:00",
+    "createdAt": "2026-12-08 12:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 12:10:00.000000 +00:00"
   }
 }
 ```
@@ -1614,10 +1614,10 @@ POST /deep/research/tasks/{taskId}/retry
     "retryCount": 1,
     "maxRetryCount": 3,
     "errorMessage": null,
-    "startedAt": "2026-12-08T12:01:00Z",
+    "startedAt": "2026-12-08 12:01:00.000000 +00:00",
     "finishedAt": null,
-    "createdAt": "2026-12-08T12:00:00Z",
-    "updatedAt": "2026-12-08T12:12:00Z"
+    "createdAt": "2026-12-08 12:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 12:12:00.000000 +00:00"
   }
 }
 ```
@@ -1701,8 +1701,8 @@ GET /deep/research/tasks/{taskId}/nodes
           "model": "qwen-plus"
         },
         "errorMessage": null,
-        "createdAt": "2026-12-08T12:02:00Z",
-        "finishedAt": "2026-12-08T12:02:03Z"
+        "createdAt": "2026-12-08 12:02:00.000000 +00:00",
+        "finishedAt": "2026-12-08 12:02:03.000000 +00:00"
       }
     ]
   }
@@ -1727,8 +1727,8 @@ GET /deep/research/tasks/{taskId}/nodes
 | `data.items[].tokenUsage.totalTokens` | 总 Token 数 | number | `1500` |
 | `data.items[].tokenUsage.model` | 模型名称 | string | `"qwen-plus"` |
 | `data.items[].errorMessage` | 错误信息 | string / null | `null` |
-| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08T12:02:00Z"` |
-| `data.items[].finishedAt` | 结束时间 | string / null | `"2026-12-08T12:02:03Z"` |
+| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08 12:02:00.000000 +00:00"` |
+| `data.items[].finishedAt` | 结束时间 | string / null | `"2026-12-08 12:02:03.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -1799,8 +1799,8 @@ GET /deep/research/tasks/{taskId}/events
           "to": "PLANNING"
         },
         "errorMessage": null,
-        "occurredAt": "2026-12-08T12:01:00Z",
-        "createdAt": "2026-12-08T12:01:00Z"
+        "occurredAt": "2026-12-08 12:01:00.000000 +00:00",
+        "createdAt": "2026-12-08 12:01:00.000000 +00:00"
       }
     ]
   }
@@ -1818,8 +1818,8 @@ GET /deep/research/tasks/{taskId}/events
 | `data.items[].messageId` | RabbitMQ 消息 ID | string | `"msg-001"` |
 | `data.items[].payload` | 脱敏事件载荷 | object | `{"from":"CREATED"}` |
 | `data.items[].errorMessage` | 错误信息 | string / null | `null` |
-| `data.items[].occurredAt` | 事件发生时间 | string | `"2026-12-08T12:01:00Z"` |
-| `data.items[].createdAt` | 记录创建时间 | string | `"2026-12-08T12:01:00Z"` |
+| `data.items[].occurredAt` | 事件发生时间 | string | `"2026-12-08 12:01:00.000000 +00:00"` |
+| `data.items[].createdAt` | 记录创建时间 | string | `"2026-12-08 12:01:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -1873,7 +1873,7 @@ GET /deep/research/tasks/{taskId}/progress
     "message": "正在评估资料质量",
     "retrievalRound": 1,
     "maxRetrievalRounds": 2,
-    "updatedAt": "2026-12-08T12:08:00Z",
+    "updatedAt": "2026-12-08 12:08:00.000000 +00:00",
     "nodes": [
       {
         "nodeName": "planning-node",
@@ -1909,7 +1909,7 @@ GET /deep/research/tasks/{taskId}/progress
 | `data.message` | 当前进度说明 | string | `"正在评估资料质量"` |
 | `data.retrievalRound` | 当前检索轮次 | number | `1` |
 | `data.maxRetrievalRounds` | 最大检索轮次 | number | `2` |
-| `data.updatedAt` | 进度更新时间 | string | `"2026-12-08T12:08:00Z"` |
+| `data.updatedAt` | 进度更新时间 | string | `"2026-12-08 12:08:00.000000 +00:00"` |
 | `data.nodes[].nodeName` | 节点名称 | string | `"planning-node"` |
 | `data.nodes[].agentType` | Agent 类型 | string | `"PLANNING"` |
 | `data.nodes[].status` | 节点状态 | string | `"SUCCESS"` |
@@ -1989,8 +1989,8 @@ POST /deep/research/topics/{topicId}/materials/upload
       "pageCount": 12,
       "objectKey": "local/2026/12/research.pdf"
     },
-    "createdAt": "2026-12-08T13:00:00Z",
-    "updatedAt": "2026-12-08T13:00:00Z"
+    "createdAt": "2026-12-08 13:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 13:00:00.000000 +00:00"
   }
 }
 ```
@@ -2018,8 +2018,8 @@ POST /deep/research/topics/{topicId}/materials/upload
 | `data.rawMetadata.fileSize` | 文件大小，字节 | number | `204800` |
 | `data.rawMetadata.pageCount` | PDF 页数 | number | `12` |
 | `data.rawMetadata.objectKey` | MinIO 对象键 | string | `"local/..."` |
-| `data.createdAt` | 创建时间 | string | `"2026-12-08T13:00:00Z"` |
-| `data.updatedAt` | 更新时间 | string | `"2026-12-08T13:00:00Z"` |
+| `data.createdAt` | 创建时间 | string | `"2026-12-08 13:00:00.000000 +00:00"` |
+| `data.updatedAt` | 更新时间 | string | `"2026-12-08 13:00:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -2103,8 +2103,8 @@ GET /deep/research/topics/{topicId}/materials
           "pageCount": 12,
           "objectKey": "local/2026/12/research.pdf"
         },
-        "createdAt": "2026-12-08T13:00:00Z",
-        "updatedAt": "2026-12-08T13:00:00Z"
+        "createdAt": "2026-12-08 13:00:00.000000 +00:00",
+        "updatedAt": "2026-12-08 13:00:00.000000 +00:00"
       }
     ]
   }
@@ -2181,8 +2181,8 @@ GET /deep/research/materials/{materialId}
       "pageCount": 12,
       "objectKey": "local/2026/12/research.pdf"
     },
-    "createdAt": "2026-12-08T13:00:00Z",
-    "updatedAt": "2026-12-08T13:00:00Z"
+    "createdAt": "2026-12-08 13:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 13:00:00.000000 +00:00"
   }
 }
 ```
@@ -2319,7 +2319,7 @@ GET /deep/research/materials/{materialId}/chunks
           "chunkStrategy": "SEMANTIC",
           "language": "zh"
         },
-        "createdAt": "2026-12-08T13:05:00Z"
+        "createdAt": "2026-12-08 13:05:00.000000 +00:00"
       }
     ]
   }
@@ -2341,7 +2341,7 @@ GET /deep/research/materials/{materialId}/chunks
 | `data.items[].tokenCount` | Token 数 | number | `320` |
 | `data.items[].metadata.chunkStrategy` | 分块策略 | string | `"SEMANTIC"` |
 | `data.items[].metadata.language` | 文本语言 | string | `"zh"` |
-| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08T13:05:00Z"` |
+| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08 13:05:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -2477,7 +2477,7 @@ GET /deep/research/tasks/{taskId}/plan
         }
       ]
     },
-    "createdAt": "2026-12-08T12:01:00Z"
+    "createdAt": "2026-12-08 12:01:00.000000 +00:00"
   }
 }
 ```
@@ -2496,7 +2496,7 @@ GET /deep/research/tasks/{taskId}/plan
 | `data.planJson.subTasks[].step` | 子任务序号 | number | `1` |
 | `data.planJson.subTasks[].agentType` | Agent 类型 | string | `"RETRIEVAL"` |
 | `data.planJson.subTasks[].description` | 子任务说明 | string | `"检索相关资料"` |
-| `data.createdAt` | 创建时间 | string | `"2026-12-08T12:01:00Z"` |
+| `data.createdAt` | 创建时间 | string | `"2026-12-08 12:01:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -2551,8 +2551,8 @@ GET /deep/research/tasks/{taskId}/report
     "contentMd": "# 摘要\n...",
     "status": "COMPLETED",
     "evidenceCount": 38,
-    "createdAt": "2026-12-08T12:18:00Z",
-    "updatedAt": "2026-12-08T12:20:00Z"
+    "createdAt": "2026-12-08 12:18:00.000000 +00:00",
+    "updatedAt": "2026-12-08 12:20:00.000000 +00:00"
   }
 }
 ```
@@ -2569,8 +2569,8 @@ GET /deep/research/tasks/{taskId}/report
 | `data.contentMd` | Markdown 正文 | string | `"# 摘要\n..."` |
 | `data.status` | 报告状态 | string | `"COMPLETED"` |
 | `data.evidenceCount` | 证据数量 | number | `38` |
-| `data.createdAt` | 创建时间 | string | `"2026-12-08T12:18:00Z"` |
-| `data.updatedAt` | 更新时间 | string | `"2026-12-08T12:20:00Z"` |
+| `data.createdAt` | 创建时间 | string | `"2026-12-08 12:18:00.000000 +00:00"` |
+| `data.updatedAt` | 更新时间 | string | `"2026-12-08 12:20:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -2680,7 +2680,7 @@ GET /deep/research/reports/{reportId}/versions
         "version": 1,
         "contentMd": "# 摘要\n...",
         "note": "首次生成报告",
-        "createdAt": "2026-12-08T12:20:00Z"
+        "createdAt": "2026-12-08 12:20:00.000000 +00:00"
       }
     ]
   }
@@ -2696,7 +2696,7 @@ GET /deep/research/reports/{reportId}/versions
 | `data.items[].version` | 快照版本 | number | `1` |
 | `data.items[].contentMd` | 快照 Markdown 正文 | string | `"# 摘要\n..."` |
 | `data.items[].note` | 快照备注 | string / null | `"首次生成报告"` |
-| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08T12:20:00Z"` |
+| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08 12:20:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -2773,7 +2773,7 @@ GET /deep/research/reports/{reportId}/evidence
         "metadata": {
           "citationFormat": "GB/T 7714"
         },
-        "createdAt": "2026-12-08T12:19:00Z"
+        "createdAt": "2026-12-08 12:19:00.000000 +00:00"
       }
     ]
   }
@@ -2798,7 +2798,7 @@ GET /deep/research/reports/{reportId}/evidence
 | `data.items[].usedByAgent` | 使用证据的 Agent | string | `"WRITING"` |
 | `data.items[].verificationStatus` | 校验状态 | string | `"PASSED"` |
 | `data.items[].metadata.citationFormat` | 引用格式 | string | `"GB/T 7714"` |
-| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08T12:19:00Z"` |
+| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08 12:19:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -2858,10 +2858,10 @@ GET /deep/research/reports/{reportId}/export
     "fileName": null,
     "fileUrl": null,
     "errorMessage": null,
-    "requestedAt": "2026-12-08T14:00:00Z",
+    "requestedAt": "2026-12-08 14:00:00.000000 +00:00",
     "finishedAt": null,
-    "createdAt": "2026-12-08T14:00:00Z",
-    "updatedAt": "2026-12-08T14:00:00Z"
+    "createdAt": "2026-12-08 14:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 14:00:00.000000 +00:00"
   }
 }
 ```
@@ -2928,10 +2928,10 @@ POST /deep/research/exports
     "fileName": null,
     "fileUrl": null,
     "errorMessage": null,
-    "requestedAt": "2026-12-08T14:01:00Z",
+    "requestedAt": "2026-12-08 14:01:00.000000 +00:00",
     "finishedAt": null,
-    "createdAt": "2026-12-08T14:01:00Z",
-    "updatedAt": "2026-12-08T14:01:00Z"
+    "createdAt": "2026-12-08 14:01:00.000000 +00:00",
+    "updatedAt": "2026-12-08 14:01:00.000000 +00:00"
   }
 }
 ```
@@ -2992,10 +2992,10 @@ GET /deep/research/exports/{exportId}
     "fileName": "research-report-5001.pdf",
     "fileUrl": "minio://deep-research/exports/research-report-5001.pdf",
     "errorMessage": null,
-    "requestedAt": "2026-12-08T14:01:00Z",
-    "finishedAt": "2026-12-08T14:03:00Z",
-    "createdAt": "2026-12-08T14:01:00Z",
-    "updatedAt": "2026-12-08T14:03:00Z"
+    "requestedAt": "2026-12-08 14:01:00.000000 +00:00",
+    "finishedAt": "2026-12-08 14:03:00.000000 +00:00",
+    "createdAt": "2026-12-08 14:01:00.000000 +00:00",
+    "updatedAt": "2026-12-08 14:03:00.000000 +00:00"
   }
 }
 ```
@@ -3011,10 +3011,10 @@ GET /deep/research/exports/{exportId}
 | `data.fileName` | 导出文件名 | string / null | `"research-report-5001.pdf"` |
 | `data.fileUrl` | MinIO 文件地址 | string / null | `"minio://..."` |
 | `data.errorMessage` | 导出失败原因 | string / null | `null` |
-| `data.requestedAt` | 请求时间 | string | `"2026-12-08T14:01:00Z"` |
-| `data.finishedAt` | 完成时间 | string / null | `"2026-12-08T14:03:00Z"` |
-| `data.createdAt` | 创建时间 | string | `"2026-12-08T14:01:00Z"` |
-| `data.updatedAt` | 更新时间 | string | `"2026-12-08T14:03:00Z"` |
+| `data.requestedAt` | 请求时间 | string | `"2026-12-08 14:01:00.000000 +00:00"` |
+| `data.finishedAt` | 完成时间 | string / null | `"2026-12-08 14:03:00.000000 +00:00"` |
+| `data.createdAt` | 创建时间 | string | `"2026-12-08 14:01:00.000000 +00:00"` |
+| `data.updatedAt` | 更新时间 | string | `"2026-12-08 14:03:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -3065,7 +3065,7 @@ GET /deep/research/exports/{exportId}/download
     "fileName": "research-report-5001.pdf",
     "format": "PDF",
     "downloadUrl": "https://minio.example.com/deep-research/exports/research-report-5001.pdf?X-Amz-Expires=300",
-    "expiresAt": "2026-12-08T14:08:00Z"
+    "expiresAt": "2026-12-08 14:08:00.000000 +00:00"
   }
 }
 ```
@@ -3078,7 +3078,7 @@ GET /deep/research/exports/{exportId}/download
 | `data.fileName` | 文件名 | string | `"research-report-5001.pdf"` |
 | `data.format` | 导出格式 | string | `"PDF"` |
 | `data.downloadUrl` | MinIO 预签名下载链接 | string | `"https://minio..."` |
-| `data.expiresAt` | 下载链接过期时间 | string | `"2026-12-08T14:08:00Z"` |
+| `data.expiresAt` | 下载链接过期时间 | string | `"2026-12-08 14:08:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -3143,8 +3143,8 @@ GET /deep/research/credentials
         "secretTail": "****abcd",
         "status": "ACTIVE",
         "expiresAt": null,
-        "createdAt": "2026-12-07T10:00:00Z",
-        "updatedAt": "2026-12-08T10:00:00Z"
+        "createdAt": "2026-12-07 10:00:00.000000 +00:00",
+        "updatedAt": "2026-12-08 10:00:00.000000 +00:00"
       }
     ]
   }
@@ -3161,8 +3161,8 @@ GET /deep/research/credentials
 | `data.items[].secretTail` | 脱敏尾号 | string | `"****abcd"` |
 | `data.items[].status` | 凭据状态 | string | `"ACTIVE"` |
 | `data.items[].expiresAt` | 过期时间 | string / null | `null` |
-| `data.items[].createdAt` | 创建时间 | string | `"2026-12-07T10:00:00Z"` |
-| `data.items[].updatedAt` | 更新时间 | string | `"2026-12-08T10:00:00Z"` |
+| `data.items[].createdAt` | 创建时间 | string | `"2026-12-07 10:00:00.000000 +00:00"` |
+| `data.items[].updatedAt` | 更新时间 | string | `"2026-12-08 10:00:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -3217,8 +3217,8 @@ POST /deep/research/credentials
     "secretTail": "****abcd",
     "status": "ACTIVE",
     "expiresAt": null,
-    "createdAt": "2026-12-08T10:00:00Z",
-    "updatedAt": "2026-12-08T10:00:00Z"
+    "createdAt": "2026-12-08 10:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 10:00:00.000000 +00:00"
   }
 }
 ```
@@ -3284,8 +3284,8 @@ PUT /deep/research/credentials/{credentialId}
     "secretTail": "****efgh",
     "status": "ACTIVE",
     "expiresAt": null,
-    "createdAt": "2026-12-08T10:00:00Z",
-    "updatedAt": "2026-12-08T11:00:00Z"
+    "createdAt": "2026-12-08 10:00:00.000000 +00:00",
+    "updatedAt": "2026-12-08 11:00:00.000000 +00:00"
   }
 }
 ```
@@ -3402,7 +3402,7 @@ POST /deep/research/credentials/{credentialId}/validate
     "provider": "CNKI",
     "valid": true,
     "message": "凭据有效",
-    "checkedAt": "2026-12-08T15:00:00Z"
+    "checkedAt": "2026-12-08 15:00:00.000000 +00:00"
   }
 }
 ```
@@ -3415,7 +3415,7 @@ POST /deep/research/credentials/{credentialId}/validate
 | `data.provider` | 提供方 | string | `"CNKI"` |
 | `data.valid` | 是否有效 | boolean | `true` |
 | `data.message` | 校验说明 | string | `"凭据有效"` |
-| `data.checkedAt` | 校验时间 | string | `"2026-12-08T15:00:00Z"` |
+| `data.checkedAt` | 校验时间 | string | `"2026-12-08 15:00:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -3473,7 +3473,7 @@ GET /deep/research/tools/health
         "detail": "HNSW 索引可用"
       }
     ],
-    "checkedAt": "2026-12-08T15:05:00Z"
+    "checkedAt": "2026-12-08 15:05:00.000000 +00:00"
   }
 }
 ```
@@ -3486,7 +3486,7 @@ GET /deep/research/tools/health
 | `data.components[].name` | 组件名称 | string | `"PDF_PARSER"` |
 | `data.components[].status` | 组件状态 | string | `"UP"` |
 | `data.components[].detail` | 组件说明 | string | `"Apache PDFBox 可用"` |
-| `data.checkedAt` | 检查时间 | string | `"2026-12-08T15:05:00Z"` |
+| `data.checkedAt` | 检查时间 | string | `"2026-12-08 15:05:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -3554,8 +3554,8 @@ GET /deep/research/tools/providers
           "timeoutMs": 10000,
           "rateLimitPerMinute": 60
         },
-        "createdAt": "2026-12-08T09:00:00Z",
-        "updatedAt": "2026-12-08T09:00:00Z"
+        "createdAt": "2026-12-08 09:00:00.000000 +00:00",
+        "updatedAt": "2026-12-08 09:00:00.000000 +00:00"
       }
     ]
   }
@@ -3575,8 +3575,8 @@ GET /deep/research/tools/providers
 | `data.items[].enabled` | 是否启用 | boolean | `true` |
 | `data.items[].config.timeoutMs` | 超时时间 | number | `10000` |
 | `data.items[].config.rateLimitPerMinute` | 每分钟限流 | number | `60` |
-| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08T09:00:00Z"` |
-| `data.items[].updatedAt` | 更新时间 | string | `"2026-12-08T09:00:00Z"` |
+| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08 09:00:00.000000 +00:00"` |
+| `data.items[].updatedAt` | 更新时间 | string | `"2026-12-08 09:00:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -3646,7 +3646,7 @@ GET /deep/research/admin/logs
         "message": "网页搜索接口超时",
         "requestSummary": "{\"keyword\":\"多 Agent 调研\"}",
         "responseSummary": null,
-        "createdAt": "2026-12-08T12:04:00Z"
+        "createdAt": "2026-12-08 12:04:00.000000 +00:00"
       }
     ]
   }
@@ -3666,7 +3666,7 @@ GET /deep/research/admin/logs
 | `data.items[].message` | 日志内容 | string | `"网页搜索接口超时"` |
 | `data.items[].requestSummary` | 脱敏请求摘要 | string / null | `"{\"keyword\":...}"` |
 | `data.items[].responseSummary` | 响应摘要 | string / null | `null` |
-| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08T12:04:00Z"` |
+| `data.items[].createdAt` | 创建时间 | string | `"2026-12-08 12:04:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -3734,7 +3734,7 @@ GET /deep/research/admin/audit-logs
           "loginResult": "SUCCESS"
         },
         "ipAddress": "127.0.0.1",
-        "createdAt": "2026-12-08T10:00:00Z"
+        "createdAt": "2026-12-08 10:00:00.000000 +00:00"
       }
     ]
   }
@@ -3752,7 +3752,7 @@ GET /deep/research/admin/audit-logs
 | `data.items[].resourceId` | 资源 ID | string / null | `"1001"` |
 | `data.items[].detail.loginResult` | 脱敏详情 | string | `"SUCCESS"` |
 | `data.items[].ipAddress` | 操作 IP | string / null | `"127.0.0.1"` |
-| `data.items[].createdAt` | 操作时间 | string | `"2026-12-08T10:00:00Z"` |
+| `data.items[].createdAt` | 操作时间 | string | `"2026-12-08 10:00:00.000000 +00:00"` |
 
 #### 失败响应示例
 
@@ -3795,7 +3795,7 @@ GET /deep/research/admin/metrics
   "code": "0",
   "message": "ok",
   "data": {
-    "timestamp": "2026-12-08T15:10:00Z",
+    "timestamp": "2026-12-08 15:10:00.000000 +00:00",
     "activeTasks": 3,
     "completedTasks": 128,
     "failedTasks": 7,
@@ -3811,7 +3811,7 @@ GET /deep/research/admin/metrics
 
 | 字段路径 | 含义 | 类型 | 示例 |
 | --- | --- | --- | --- |
-| `data.timestamp` | 指标时间 | string | `"2026-12-08T15:10:00Z"` |
+| `data.timestamp` | 指标时间 | string | `"2026-12-08 15:10:00.000000 +00:00"` |
 | `data.activeTasks` | 运行中任务数 | number | `3` |
 | `data.completedTasks` | 已完成任务数 | number | `128` |
 | `data.failedTasks` | 失败任务数 | number | `7` |
